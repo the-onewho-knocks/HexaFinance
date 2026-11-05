@@ -21,13 +21,63 @@ class AggregationAgent:
         qdrant = agent_outputs.get("qdrant", "")
 
         if self._llm_available:
-            return await self._llm_aggregate(
+            result = await self._llm_aggregate(
+                news, financial, market, sec, memory, qdrant,
+            )
+        else:
+            result = self._deterministic_aggregate(
                 news, financial, market, sec, memory, qdrant,
             )
 
-        return self._deterministic_aggregate(
-            news, financial, market, sec, memory, qdrant,
-        )
+        for field in ("strengths", "risks", "opportunities", "red_flags"):
+            result[field] = self._normalize_insights(result.get(field, []))
+
+        return result
+
+
+    @staticmethod
+    def _normalize_insights(items: list) -> list[dict]:
+        import re
+
+        valid_sources = {
+            "News", "Financial", "Market", "SEC", "Qdrant", "Memory"
+        }
+
+        normalized = []
+
+        for item in items:
+            if isinstance(item, dict):
+                point = str(item.get("point", ""))
+                source = item.get("source")
+            else:
+                point = str(item)
+                source = None
+
+            # Extract source even when followed by punctuation.
+            match = re.search(
+                r"\s*\(([^()]*)\)[.!?]?\s*$",
+                point
+            )
+
+            if match and not source:
+                candidate = match.group(1).strip()
+
+                sources = [
+                    s.strip()
+                    for s in candidate.split(",")
+                ]
+
+                if sources and all(s in valid_sources for s in sources):
+                    source = ", ".join(sources)
+                    point = point[:match.start()].strip()
+
+            if point:
+                normalized.append({
+                    "point": point,
+                    "source": str(source) if source else "Analysis",
+                })
+
+        return normalized
 
     async def _llm_aggregate(
         self, news: dict, financial: dict,

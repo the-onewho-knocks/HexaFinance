@@ -1,509 +1,140 @@
-2026-06-21 01:33:57.555 | INFO     | services.research_service:run_research:21 - Research started: 7d1c9a82-b022-4928-bb8b-4a5cd6f0a73f for AAPL
-2026-06-21 01:34:19.668 | ERROR    | services.research_service:run_research:30 - Workflow failed for AAPL: RetryError[<Future at 0x1dc30b0c5f0 state=finished raised ProviderError>]
-2026-06-21 10:55:35.549 | INFO     | services.research_service:run_research:21 - Research started: cdc113fc-c851-45e1-8863-618df2648c41 for AAPL
-2026-06-21 10:55:59.252 | ERROR    | services.research_service:run_research:30 - Workflow failed for AAPL: RetryError[<Future at 0x19c82db0cb0 state=finished raised ProviderError>]
-2026-06-21 11:01:33.738 | INFO     | services.research_service:run_research:21 - Research started: e4b89cfd-2b6a-4254-920b-38109f9394c6 for AAPL
-2026-06-21 11:01:58.144 | ERROR    | services.research_service:run_research:32 - Traceback (most recent call last):
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\tenacity\asyncio\__init__.py", line 116, in __call__
-    result = await fn(*args, **kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\providers\finance\fmp_client.py", line 31, in get_income_statement
-    raise ProviderError("fmp", f"income statement failed: {r.text}")
-core.exceptions.ProviderError: [fmp] income statement failed: {
-  "Error Message": "Legacy Endpoint : Due to Legacy endpoints being no longer supported - This endpoint is only available for legacy users who have valid subscriptions prior August 31, 2025. Please visit our documentation page https://site.financialmodelingprep.com/developer/docs for our current APIs. "
-}
-
-The above exception was the direct cause of the following exception:
-
+2026-10-22 14:12:14.816 | INFO     | services.research_service:run_research:21 - Research started: c3294def-a6a7-4873-ada2-e42dffb712ba for AA
+2026-10-22 14:12:17.165 | ERROR    | tools.financial_tool:get_financials:22 - Financial fetch failed for AA
 Traceback (most recent call last):
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\services\research_service.py", line 24, in run_research
-    result = await run_research_workflow(
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    ...<3 lines>...
-    )
-    ^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\graph\workflow.py", line 60, in run_research_workflow
-    result = await _compiled.ainvoke(initial_state)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\main.py", line 4105, in ainvoke
-    async for chunk in self.astream(
-    ...<30 lines>...
-            chunks.append(chunk)
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\main.py", line 3455, in astream
-    async for _ in runner.atick(
-    ...<16 lines>...
-            yield o
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\_runner.py", line 396, in atick
-    await arun_with_retry(
-    ...<15 lines>...
-    )
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\_retry.py", line 744, in arun_with_retry
-    return await task.proc.ainvoke(task.input, config)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\_internal\_runnable.py", line 733, in ainvoke
-    input = await asyncio.create_task(
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^
-        step.ainvoke(input, config, **kwargs), context=context
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
+
+  File "<string>", line 1, in <module>
+  File "C:\Program Files\Python313\Lib\multiprocessing\spawn.py", line 122, in spawn_main
+    exitcode = _main(fd, parent_sentinel)
+               │     │   └ 336
+               │     └ 3
+               └ <function _main at 0x0000029EF24754E0>
+  File "C:\Program Files\Python313\Lib\multiprocessing\spawn.py", line 135, in _main
+    return self._bootstrap(parent_sentinel)
+           │    │          └ 336
+           │    └ <function BaseProcess._bootstrap at 0x0000029EF2150680>
+           └ <SpawnProcess name='SpawnProcess-1' parent=16768 started>
+  File "C:\Program Files\Python313\Lib\multiprocessing\process.py", line 313, in _bootstrap
+    self.run()
+    │    └ <function BaseProcess.run at 0x0000029EF217FBA0>
+    └ <SpawnProcess name='SpawnProcess-1' parent=16768 started>
+  File "C:\Program Files\Python313\Lib\multiprocessing\process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+    │    │        │    │        │    └ {'config': <uvicorn.config.Config object at 0x0000029EF45A3CB0>, 'target': <bound method Server.run of <uvicorn.server.Server...
+    │    │        │    │        └ <SpawnProcess name='SpawnProcess-1' parent=16768 started>
+    │    │        │    └ ()
+    │    │        └ <SpawnProcess name='SpawnProcess-1' parent=16768 started>
+    │    └ <function subprocess_started at 0x0000029EF467E480>
+    └ <SpawnProcess name='SpawnProcess-1' parent=16768 started>
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\uvicorn\_subprocess.py", line 80, in subprocess_started
+    target(sockets=sockets)
+    │              └ [<socket.socket fd=388, family=2, type=1, proto=6, laddr=('127.0.0.1', 8000)>]
+    └ <bound method Server.run of <uvicorn.server.Server object at 0x0000029EF45A3E00>>
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\uvicorn\server.py", line 75, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+           │           │    │             │                      │    │      └ <function Config.get_loop_factory at 0x0000029EF4610B80>
+           │           │    │             │                      │    └ <uvicorn.config.Config object at 0x0000029EF45A3CB0>
+           │           │    │             │                      └ <uvicorn.server.Server object at 0x0000029EF45A3E00>
+           │           │    │             └ [<socket.socket fd=388, family=2, type=1, proto=6, laddr=('127.0.0.1', 8000)>]
+           │           │    └ <function Server.serve at 0x0000029EF467D3A0>
+           │           └ <uvicorn.server.Server object at 0x0000029EF45A3E00>
+           └ <function run at 0x0000029EF3F37A60>
+  File "C:\Program Files\Python313\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           │      │   └ <coroutine object Server.serve at 0x0000029EF468F060>
+           │      └ <function Runner.run at 0x0000029EF4396480>
+           └ <asyncio.runners.Runner object at 0x0000029EF46F8AD0>
+  File "C:\Program Files\Python313\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           │    │     │                  └ <Task pending name='Task-1' coro=<Server.serve() running at C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\s...
+           │    │     └ <function BaseEventLoop.run_until_complete at 0x0000029EF4394040>
+           │    └ <_WindowsSelectorEventLoop running=True closed=False debug=False>
+           └ <asyncio.runners.Runner object at 0x0000029EF46F8AD0>
+  File "C:\Program Files\Python313\Lib\asyncio\base_events.py", line 712, in run_until_complete
+    self.run_forever()
+    │    └ <function BaseEventLoop.run_forever at 0x0000029EF438FF60>
+    └ <_WindowsSelectorEventLoop running=True closed=False debug=False>
+  File "C:\Program Files\Python313\Lib\asyncio\base_events.py", line 683, in run_forever
+    self._run_once()
+    │    └ <function BaseEventLoop._run_once at 0x0000029EF4395DA0>
+    └ <_WindowsSelectorEventLoop running=True closed=False debug=False>
+  File "C:\Program Files\Python313\Lib\asyncio\base_events.py", line 2061, in _run_once
+    handle._run()
+    │      └ <function Handle._run at 0x0000029EF3F23CE0>
+    └ <Handle <_asyncio.TaskStepMethWrapper object at 0x0000029EFFB0DA20>()>
+  File "C:\Program Files\Python313\Lib\asyncio\events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+    │    │            │    │           │    └ <member '_args' of 'Handle' objects>
+    │    │            │    │           └ <Handle <_asyncio.TaskStepMethWrapper object at 0x0000029EFFB0DA20>()>
+    │    │            │    └ <member '_callback' of 'Handle' objects>
+    │    │            └ <Handle <_asyncio.TaskStepMethWrapper object at 0x0000029EFFB0DA20>()>
+    │    └ <member '_context' of 'Handle' objects>
+    └ <Handle <_asyncio.TaskStepMethWrapper object at 0x0000029EFFB0DA20>()>
   File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\_internal\_runnable.py", line 501, in ainvoke
     ret = await self.afunc(*args, **kwargs)
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\graph\nodes.py", line 28, in financial_node
+                │    │      │       └ {}
+                │    │      └ ({'symbol': 'AA', 'user_id': None, 'deep_analysis': False, 'news_data': {'news_summary': "Found 20 recent news articles for A...
+                │    └ <function financial_node at 0x0000029EFFA64220>
+                └ financial_agent(tags=None, recurse=True, explode_args=False, func_accepts={})
+
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\graph\nodes.py", line 33, in financial_node
     output = await _financial.run(symbol)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                   │          │   └ 'AA'
+                   │          └ <function FinancialAgent.run at 0x0000029EF7DC1A80>
+                   └ <agents.financial_agent.FinancialAgent object at 0x0000029EFFA23380>
+
   File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\agents\financial_agent.py", line 9, in run
     raw = await self._tool.get_financials(symbol)
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\tools\financial_tool.py", line 13, in get_financials
-    income, balance, ratios = await self._fetch_all(symbol)
-                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\tools\financial_tool.py", line 31, in _fetch_all
-    income = await self._client.get_income_statement(symbol)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\tenacity\asyncio\__init__.py", line 193, in async_wrapped
-    return await copy(fn, *args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\tenacity\asyncio\__init__.py", line 112, in __call__
-    do = await self.iter(retry_state=retry_state)
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\tenacity\asyncio\__init__.py", line 157, in iter
-    result = await action(retry_state)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\tenacity\_utils.py", line 111, in inner
-    return call(*args, **kwargs)
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\tenacity\__init__.py", line 414, in exc_check
-    raise retry_exc from fut.exception()
-tenacity.RetryError: RetryError[<Future at 0x206a3d8f460 state=finished raised ProviderError>]
-During task with name 'financial_agent' and id '5b78e781-6d51-1585-d4a6-cc9a4104e5f0'
+                │    │     │              └ 'AA'
+                │    │     └ <function FinancialTool.get_financials at 0x0000029EF7DC1DA0>
+                │    └ <tools.financial_tool.FinancialTool object at 0x0000029EFFA234D0>
+                └ <agents.financial_agent.FinancialAgent object at 0x0000029EFFA23380>
 
-2026-06-21 11:13:47.386 | INFO     | services.research_service:run_research:21 - Research started: d937281a-fc1c-4e66-b9d6-7eea4a3a8135 for AAPL
-2026-06-21 11:14:13.066 | ERROR    | services.research_service:run_research:32 - Traceback (most recent call last):
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\tenacity\asyncio\__init__.py", line 116, in __call__
-    result = await fn(*args, **kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\providers\finance\fmp_client.py", line 34, in get_income_statement
+> File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\tools\financial_tool.py", line 13, in get_financials
+    income, balance, ratios = await self._fetch_all(symbol)
+                                    │    │          └ 'AA'
+                                    │    └ <function FinancialTool._fetch_all at 0x0000029EF7DC2160>
+                                    └ <tools.financial_tool.FinancialTool object at 0x0000029EFFA234D0>
+
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\tools\financial_tool.py", line 33, in _fetch_all
+    income = await self._client.get_income_statement(symbol)
+                   │    │       │                    └ 'AA'
+                   │    │       └ <function FMPClient.get_income_statement at 0x0000029EF7DC1F80>
+                   │    └ <providers.finance.fmp_client.FMPClient object at 0x0000029EFFA23620>
+                   └ <tools.financial_tool.FinancialTool object at 0x0000029EFFA234D0>
+
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\providers\finance\fmp_client.py", line 32, in get_income_statement
     raise ProviderError("fmp", f"income statement failed: {r.text}")
-core.exceptions.ProviderError: [fmp] income statement failed: Found. Redirecting to /stable/income-statement?apikey=JydmJmFycp33F48oOiXYs3t1RPZI5kdr&symbol=AAPL&limit=4
+          │                                                │ └ <property object at 0x0000029EF71B6200>
+          │                                                └ <Response [402 Payment Required]>
+          └ <class 'core.exceptions.ProviderError'>
 
-The above exception was the direct cause of the following exception:
-
-Traceback (most recent call last):
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\services\research_service.py", line 24, in run_research
-    result = await run_research_workflow(
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    ...<3 lines>...
-    )
-    ^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\graph\workflow.py", line 60, in run_research_workflow
-    result = await _compiled.ainvoke(initial_state)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\main.py", line 4105, in ainvoke
-    async for chunk in self.astream(
-    ...<30 lines>...
-            chunks.append(chunk)
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\main.py", line 3455, in astream
-    async for _ in runner.atick(
-    ...<16 lines>...
-            yield o
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\_runner.py", line 396, in atick
-    await arun_with_retry(
-    ...<15 lines>...
-    )
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\_retry.py", line 744, in arun_with_retry
-    return await task.proc.ainvoke(task.input, config)
+core.exceptions.ProviderError: [fmp] income statement failed: Premium Query Parameter: 'Special Endpoint : This value set for 'symbol' is not available under your current subscription please visit our subscription page to upgrade your plan at https://financialmodelingprep.com/
+2026-10-22 14:12:26.296 | ERROR    | providers.llm.groq_provider:complete:40 - Groq error: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}
+2026-10-22 14:12:26.296 | WARNING  | agents.sec_agent:_llm_insights:109 - LLM SEC insights failed: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}
+2026-10-22 14:12:26.594 | INFO     | vectorstore.qdrant_client:get_qdrant_client:15 - Qdrant client initialised → http://localhost:6333
+2026-10-22 14:12:28.873 | WARNING  | rag.ingestion.embedding_pipeline:embed_and_index:26 - Could not ensure collections: All connection attempts failed
+2026-10-22 14:12:31.937 | WARNING  | rag.retrieval.search:search_similar:46 - Qdrant search failed: All connection attempts failed
+2026-10-22 14:12:34.856 | WARNING  | rag.retrieval.search:search_similar:46 - Qdrant search failed: All connection attempts failed
+2026-10-22 14:12:34.954 | ERROR    | providers.llm.groq_provider:complete:40 - Groq error: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}
+2026-10-22 14:12:34.969 | ERROR    | services.research_service:run_research:32 - Traceback (most recent call last):
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\providers\llm\groq_provider.py", line 23, in complete
+    resp = await self._client.chat.completions.create(
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\_internal\_runnable.py", line 733, in ainvoke
-    input = await asyncio.create_task(
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^
-        step.ainvoke(input, config, **kwargs), context=context
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\_internal\_runnable.py", line 501, in ainvoke
-    ret = await self.afunc(*args, **kwargs)
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\graph\nodes.py", line 28, in financial_node
-    output = await _financial.run(symbol)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\agents\financial_agent.py", line 9, in run
-    raw = await self._tool.get_financials(symbol)
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\tools\financial_tool.py", line 13, in get_financials
-    income, balance, ratios = await self._fetch_all(symbol)
-                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\tools\financial_tool.py", line 31, in _fetch_all
-    income = await self._client.get_income_statement(symbol)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\tenacity\asyncio\__init__.py", line 193, in async_wrapped
-    return await copy(fn, *args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\tenacity\asyncio\__init__.py", line 112, in __call__
-    do = await self.iter(retry_state=retry_state)
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\tenacity\asyncio\__init__.py", line 157, in iter
-    result = await action(retry_state)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\tenacity\_utils.py", line 111, in inner
-    return call(*args, **kwargs)
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\tenacity\__init__.py", line 414, in exc_check
-    raise retry_exc from fut.exception()
-tenacity.RetryError: RetryError[<Future at 0x1e7db6ff8a0 state=finished raised ProviderError>]
-During task with name 'financial_agent' and id 'edbe0650-c97b-5544-973f-438858f74967'
-
-2026-06-21 11:30:03.622 | INFO     | services.research_service:run_research:21 - Research started: b853e15d-703f-42b1-9150-c7bdce7a2b9d for AAPL
-2026-06-21 11:30:15.237 | ERROR    | services.research_service:run_research:32 - Traceback (most recent call last):
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\services\research_service.py", line 24, in run_research
-    result = await run_research_workflow(
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    ...<3 lines>...
-    )
-    ^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\graph\workflow.py", line 60, in run_research_workflow
-    result = await _compiled.ainvoke(initial_state)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\main.py", line 4105, in ainvoke
-    async for chunk in self.astream(
-    ...<30 lines>...
-            chunks.append(chunk)
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\main.py", line 3455, in astream
-    async for _ in runner.atick(
-    ...<16 lines>...
-            yield o
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\_runner.py", line 396, in atick
-    await arun_with_retry(
-    ...<15 lines>...
-    )
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\_retry.py", line 744, in arun_with_retry
-    return await task.proc.ainvoke(task.input, config)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\_internal\_runnable.py", line 733, in ainvoke
-    input = await asyncio.create_task(
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^
-        step.ainvoke(input, config, **kwargs), context=context
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\_internal\_runnable.py", line 501, in ainvoke
-    ret = await self.afunc(*args, **kwargs)
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\graph\nodes.py", line 37, in market_node
-    output = await _market.run(symbol)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\agents\market_agent.py", line 8, in run
-    raw = await self._tool.get_market_data(symbol)
-                ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
-TypeError: MarketTool.get_market_data() missing 1 required positional argument: 'symbol'
-During task with name 'market_agent' and id 'fff1c38a-85e7-6411-84fc-c2214fa8a37e'
-
-2026-06-21 11:38:09.382 | INFO     | services.research_service:run_research:21 - Research started: d39ee647-72ba-4130-82fd-14754665d873 for AAPL
-2026-06-21 11:38:24.382 | ERROR    | services.research_service:run_research:32 - Traceback (most recent call last):
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\services\research_service.py", line 24, in run_research
-    result = await run_research_workflow(
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    ...<3 lines>...
-    )
-    ^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\graph\workflow.py", line 60, in run_research_workflow
-    result = await _compiled.ainvoke(initial_state)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\main.py", line 4105, in ainvoke
-    async for chunk in self.astream(
-    ...<30 lines>...
-            chunks.append(chunk)
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\main.py", line 3455, in astream
-    async for _ in runner.atick(
-    ...<16 lines>...
-            yield o
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\_runner.py", line 396, in atick
-    await arun_with_retry(
-    ...<15 lines>...
-    )
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\_retry.py", line 744, in arun_with_retry
-    return await task.proc.ainvoke(task.input, config)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\_internal\_runnable.py", line 733, in ainvoke
-    input = await asyncio.create_task(
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^
-        step.ainvoke(input, config, **kwargs), context=context
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\_internal\_runnable.py", line 501, in ainvoke
-    ret = await self.afunc(*args, **kwargs)
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\graph\nodes.py", line 46, in sec_node
-    output = await _sec.run(symbol)
-             ^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\agents\sec_agent.py", line 8, in run
-    raw = await self._tool.get_filings(symbol, form_type="10-k", hits=3)
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\tools\sec_tool.py", line 26, in get_filings
-    filings = await self._client.search_fillings(
-                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AttributeError: 'SECClient' object has no attribute 'search_fillings'. Did you mean: 'search_filings'?
-During task with name 'sec_agent' and id 'd6aca09a-491d-f535-3966-fda6ead950b4'
-
-2026-06-21 11:40:50.269 | INFO     | services.research_service:run_research:21 - Research started: 9933f4d8-c7da-4a06-bbdf-024cea32d53a for AAPL
-2026-06-21 11:44:00.133 | INFO     | services.research_service:run_research:21 - Research started: fc701031-88c6-4e8e-a94f-3d215702ee92 for AAPL
-2026-06-21 11:44:20.346 | ERROR    | services.research_service:run_research:32 - Traceback (most recent call last):
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_transports\default.py", line 101, in map_httpcore_exceptions
-    yield
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_transports\default.py", line 394, in handle_async_request
-    resp = await self._pool.handle_async_request(req)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection_pool.py", line 256, in handle_async_request
-    raise exc from None
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection_pool.py", line 236, in handle_async_request
-    response = await connection.handle_async_request(
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        pool_request.request
-        ^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection.py", line 101, in handle_async_request
-    raise exc
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection.py", line 78, in handle_async_request
-    stream = await self._connect(request)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection.py", line 124, in _connect
-    stream = await self._network_backend.connect_tcp(**kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_backends\auto.py", line 31, in connect_tcp
-    return await self._backend.connect_tcp(
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    ...<5 lines>...
-    )
-    ^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_backends\anyio.py", line 113, in connect_tcp
-    with map_exceptions(exc_map):
-         ~~~~~~~~~~~~~~^^^^^^^^^
-  File "C:\Program Files\Python313\Lib\contextlib.py", line 162, in __exit__
-    self.gen.throw(value)
-    ~~~~~~~~~~~~~~^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_exceptions.py", line 14, in map_exceptions
-    raise to_exc(exc) from exc
-httpcore.ConnectError: [Errno 11001] getaddrinfo failed
-
-The above exception was the direct cause of the following exception:
-
-Traceback (most recent call last):
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\services\research_service.py", line 24, in run_research
-    result = await run_research_workflow(
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    ...<3 lines>...
-    )
-    ^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\graph\workflow.py", line 60, in run_research_workflow
-    result = await _compiled.ainvoke(initial_state)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\main.py", line 4105, in ainvoke
-    async for chunk in self.astream(
-    ...<30 lines>...
-            chunks.append(chunk)
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\main.py", line 3455, in astream
-    async for _ in runner.atick(
-    ...<16 lines>...
-            yield o
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\_runner.py", line 396, in atick
-    await arun_with_retry(
-    ...<15 lines>...
-    )
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\_retry.py", line 744, in arun_with_retry
-    return await task.proc.ainvoke(task.input, config)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\_internal\_runnable.py", line 733, in ainvoke
-    input = await asyncio.create_task(
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^
-        step.ainvoke(input, config, **kwargs), context=context
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\_internal\_runnable.py", line 501, in ainvoke
-    ret = await self.afunc(*args, **kwargs)
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\graph\nodes.py", line 46, in sec_node
-    output = await _sec.run(symbol)
-             ^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\agents\sec_agent.py", line 8, in run
-    raw = await self._tool.get_filings(symbol, form_type="10-K", hits=3)
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\tools\sec_tool.py", line 18, in get_filings
-    filings = await self._client.search_filings(
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    ...<3 lines>...
-    )
-    ^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\providers\finance\sec_client.py", line 30, in search_filings
-    r = await c.get(BASE, params=params)
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1768, in get
-    return await self.request(
-           ^^^^^^^^^^^^^^^^^^^
-    ...<9 lines>...
-    )
-    ^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1540, in request
-    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1629, in send
-    response = await self._send_handling_auth(
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     ...<4 lines>...
     )
     ^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1657, in _send_handling_auth
-    response = await self._send_handling_redirects(
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    ...<3 lines>...
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\groq\resources\chat\completions.py", line 941, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+    ...<47 lines>...
     )
     ^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1694, in _send_handling_redirects
-    response = await self._send_single_request(request)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1730, in _send_single_request
-    response = await transport.handle_async_request(request)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_transports\default.py", line 393, in handle_async_request
-    with map_httpcore_exceptions():
-         ~~~~~~~~~~~~~~~~~~~~~~~^^
-  File "C:\Program Files\Python313\Lib\contextlib.py", line 162, in __exit__
-    self.gen.throw(value)
-    ~~~~~~~~~~~~~~^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_transports\default.py", line 118, in map_httpcore_exceptions
-    raise mapped_exc(message) from exc
-httpx.ConnectError: [Errno 11001] getaddrinfo failed
-During task with name 'sec_agent' and id 'a176a1ac-0579-6e2b-fb74-5c5bb249b7d2'
-
-2026-06-21 11:50:37.631 | INFO     | services.research_service:run_research:21 - Research started: 7dedfeab-be24-4c65-9ace-43e5ddc5af5b for AAPL
-2026-06-21 11:50:52.023 | WARNING  | tools.sec_tool:get_filings:31 - SEC filings fetch failed for AAPL: [Errno 11001] getaddrinfo failed
-2026-06-21 11:50:53.974 | WARNING  | services.research_service:_persist:110 - Failed to persist research run: connection to server at "localhost" (::1), port 5432 failed: FATAL:  password authentication failed for user "postgres"
-
-2026-06-21 12:05:25.051 | INFO     | services.research_service:run_research:21 - Research started: b6f399bb-e12b-40d8-9f43-59e0c00fa21c for AAPL
-2026-06-21 12:05:43.244 | WARNING  | tools.sec_tool:get_filings:31 - SEC filings fetch failed for AAPL: [Errno 11001] getaddrinfo failed
-2026-06-21 12:07:14.250 | INFO     | services.research_service:run_research:21 - Research started: 59c79dcd-6f06-43a7-a81b-eed925e35f69 for GE
-2026-06-21 12:07:28.077 | WARNING  | tools.sec_tool:get_filings:31 - SEC filings fetch failed for GE: [Errno 11001] getaddrinfo failed
-2026-06-21 12:09:27.967 | INFO     | services.research_service:run_research:21 - Research started: b729b570-8f83-4779-9515-dc3b2071438f for GE
-2026-06-21 12:10:57.886 | INFO     | services.research_service:run_research:21 - Research started: 4f6efac1-05df-45a0-b591-ba64478091b3 for GE
-2026-06-21 12:14:01.790 | INFO     | services.research_service:run_research:21 - Research started: 52041c65-fd7a-480e-9196-a7ded086b1b0 for GE
-2026-06-21 12:24:33.157 | INFO     | services.research_service:run_research:21 - Research started: 0f854fde-fdfa-4d7b-bfbc-c5d7fa534230 for NVDA
-2026-06-21 12:43:59.521 | INFO     | services.research_service:run_research:21 - Research started: 61fcf190-4421-46e7-843c-2fa63a8dce6b for NVDA
-2026-06-21 12:51:10.255 | INFO     | services.research_service:run_research:21 - Research started: a3fdaa45-5a4f-46cc-9da1-8768ed61d1ea for NVDA
-2026-06-21 13:08:06.825 | INFO     | services.research_service:run_research:21 - Research started: 6522fa07-ac9f-48f0-ad7c-1a9f4e50dae4 for NVDA
-2026-06-21 13:08:18.845 | WARNING  | providers.finance.sec_client:cik_from_ticker:76 - CIK lookup exception for NVDA: [Errno 11001] getaddrinfo failed
-2026-06-21 13:08:18.848 | WARNING  | tools.sec_tool:get_all_filings:54 - CIK lookup failed for NVDA, falling back to search
-2026-06-21 13:08:43.873 | INFO     | services.research_service:run_research:21 - Research started: 6747ddf9-4bb5-421a-9fe6-5faf8832fcd5 for NVDA
-2026-06-21 13:08:53.866 | WARNING  | tools.sec_tool:get_all_filings:62 - Submissions fetch failed for NVDA: [Errno 11001] getaddrinfo failed
-2026-06-21 13:09:06.434 | INFO     | services.research_service:run_research:21 - Research started: 7590bebe-24ad-4af4-b962-c082862e6b24 for GE
-2026-06-21 13:09:16.820 | WARNING  | tools.sec_tool:get_all_filings:94 - 10-K HTML fetch failed for GE: [sec] document fetch failed: 301
-2026-06-21 13:09:17.797 | WARNING  | agents.sec_agent:_llm_insights:107 - LLM SEC insights failed: Expecting value: line 1 column 1 (char 0)
-2026-06-21 13:18:38.064 | INFO     | services.research_service:run_research:21 - Research started: 7ac656ce-3cd1-43fb-af95-e79a7a063b4e for GE
-2026-06-21 13:18:50.630 | WARNING  | providers.finance.sec_client:cik_from_ticker:76 - CIK lookup exception for GE: [Errno 11001] getaddrinfo failed
-2026-06-21 13:18:50.633 | WARNING  | tools.sec_tool:get_all_filings:54 - CIK lookup failed for GE, falling back to search
-2026-06-21 13:19:07.358 | INFO     | services.research_service:run_research:21 - Research started: 5a960814-8d05-4c6c-9c8a-3cf58c0da5da for GE
-2026-06-22 11:51:34.960 | INFO     | services.research_service:run_research:21 - Research started: 7fcb0387-9960-4736-9ee7-523ed2402745 for GE
-2026-06-22 11:51:44.947 | WARNING  | providers.finance.sec_client:cik_from_ticker:76 - CIK lookup exception for GE: [Errno 11001] getaddrinfo failed
-2026-06-22 11:51:44.949 | WARNING  | tools.sec_tool:get_all_filings:54 - CIK lookup failed for GE, falling back to search
-2026-06-22 11:53:05.409 | INFO     | services.research_service:run_research:21 - Research started: 9e022823-d9a4-47e2-827f-f1c88d77a8e1 for AAPL
-2026-06-22 11:53:15.186 | WARNING  | providers.finance.sec_client:cik_from_ticker:76 - CIK lookup exception for AAPL: [Errno 11001] getaddrinfo failed
-2026-06-22 11:53:15.188 | WARNING  | tools.sec_tool:get_all_filings:54 - CIK lookup failed for AAPL, falling back to search
-2026-06-22 11:54:28.492 | INFO     | services.research_service:run_research:21 - Research started: 42a31992-ec8f-4711-b6fc-bdcb8dfc07ad for AAPL
-2026-06-22 11:54:42.815 | INFO     | vectorstore.qdrant_client:get_qdrant_client:15 - Qdrant client initialised → http://localhost:6333
-2026-06-22 11:54:43.755 | INFO     | vectorstore.collections:ensure_collections:31 - Created Qdrant collection: sec_filings
-2026-06-22 11:54:44.239 | INFO     | vectorstore.collections:ensure_collections:31 - Created Qdrant collection: reports
-2026-06-22 11:54:44.749 | WARNING  | rag.ingestion.embedding_pipeline:embed_and_index:35 - Embedding failed: 404 models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.
-2026-06-22 11:54:44.922 | WARNING  | rag.retrieval.search:search_similar:21 - Query embedding failed: 404 models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.
-2026-06-22 11:54:45.117 | WARNING  | rag.retrieval.search:search_similar:21 - Query embedding failed: 404 models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.
-2026-06-22 12:01:09.257 | INFO     | services.research_service:run_research:21 - Research started: 58afe25e-5a57-4c8a-8256-e3ee75b3bb83 for MSFT
-2026-06-22 12:01:19.914 | WARNING  | providers.finance.sec_client:cik_from_ticker:76 - CIK lookup exception for MSFT: [Errno 11001] getaddrinfo failed
-2026-06-22 12:01:19.917 | WARNING  | tools.sec_tool:get_all_filings:54 - CIK lookup failed for MSFT, falling back to search
-2026-06-22 12:02:30.452 | INFO     | services.research_service:run_research:21 - Research started: 0163f3d4-0b05-4429-9742-0cc26dc4003f for MSFT
-2026-06-22 12:02:45.005 | INFO     | vectorstore.qdrant_client:get_qdrant_client:15 - Qdrant client initialised → http://localhost:6333
-2026-06-22 12:02:45.620 | WARNING  | rag.ingestion.embedding_pipeline:embed_and_index:35 - Embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:02:45.903 | WARNING  | rag.retrieval.search:search_similar:21 - Query embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:02:46.084 | WARNING  | rag.retrieval.search:search_similar:21 - Query embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:04:53.077 | INFO     | services.research_service:run_research:21 - Research started: 5f58e05c-2908-405c-9b9e-5d553d5b1e74 for GE
-2026-06-22 12:05:03.755 | WARNING  | providers.finance.sec_client:cik_from_ticker:76 - CIK lookup exception for GE: [Errno 11001] getaddrinfo failed
-2026-06-22 12:05:03.757 | WARNING  | tools.sec_tool:get_all_filings:54 - CIK lookup failed for GE, falling back to search
-2026-06-22 12:05:28.475 | INFO     | services.research_service:run_research:21 - Research started: 46d7eda9-b222-4a4c-ab5f-fd221388be0c for TSLA
-2026-06-22 12:05:41.600 | ERROR    | providers.llm.groq_provider:complete:40 - Groq error: Error code: 413 - {'error': {'message': 'Request too large for model `llama-3.3-70b-versatile` in organization `org_01k1ead4zhfjrr88dtvnwq33tc` service tier `on_demand` on tokens per minute (TPM): Limit 12000, Requested 15342, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}
-2026-06-22 12:05:41.601 | WARNING  | agents.sec_agent:_llm_insights:109 - LLM SEC insights failed: Error code: 413 - {'error': {'message': 'Request too large for model `llama-3.3-70b-versatile` in organization `org_01k1ead4zhfjrr88dtvnwq33tc` service tier `on_demand` on tokens per minute (TPM): Limit 12000, Requested 15342, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}
-2026-06-22 12:05:42.302 | WARNING  | rag.ingestion.embedding_pipeline:embed_and_index:35 - Embedding failed: 400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': '* BatchEmbedContentsRequest.requests: at most 100 requests can be in one batch\n', 'status': 'INVALID_ARGUMENT'}}
-2026-06-22 12:05:42.575 | WARNING  | rag.retrieval.search:search_similar:21 - Query embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:05:42.746 | WARNING  | rag.retrieval.search:search_similar:21 - Query embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:12:23.790 | INFO     | services.research_service:run_research:21 - Research started: 49938a9d-d844-489c-bd27-218bc998e740 for JPM
-2026-06-22 12:12:39.236 | ERROR    | providers.llm.groq_provider:complete:40 - Groq error: Error code: 413 - {'error': {'message': 'Request too large for model `llama-3.3-70b-versatile` in organization `org_01k1ead4zhfjrr88dtvnwq33tc` service tier `on_demand` on tokens per minute (TPM): Limit 12000, Requested 23502, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}
-2026-06-22 12:12:39.237 | WARNING  | agents.sec_agent:_llm_insights:109 - LLM SEC insights failed: Error code: 413 - {'error': {'message': 'Request too large for model `llama-3.3-70b-versatile` in organization `org_01k1ead4zhfjrr88dtvnwq33tc` service tier `on_demand` on tokens per minute (TPM): Limit 12000, Requested 23502, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}
-2026-06-22 12:12:39.663 | INFO     | vectorstore.qdrant_client:get_qdrant_client:15 - Qdrant client initialised → http://localhost:6333
-2026-06-22 12:12:40.396 | WARNING  | rag.ingestion.embedding_pipeline:embed_and_index:35 - Embedding failed: 400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': '* BatchEmbedContentsRequest.requests: at most 100 requests can be in one batch\n', 'status': 'INVALID_ARGUMENT'}}
-2026-06-22 12:12:40.651 | WARNING  | rag.retrieval.search:search_similar:21 - Query embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:12:40.835 | WARNING  | rag.retrieval.search:search_similar:21 - Query embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:39:49.881 | INFO     | services.research_service:run_research:21 - Research started: 9115a5b5-72a4-49eb-80d8-565ff50377d8 for AAPL
-2026-06-22 12:40:01.094 | WARNING  | providers.finance.sec_client:get_submissions:93 - Submissions fetch failed for CIK 0000320193: [Errno 11001] getaddrinfo failed
-2026-06-22 12:40:05.098 | INFO     | vectorstore.qdrant_client:get_qdrant_client:15 - Qdrant client initialised → http://localhost:6333
-2026-06-22 12:40:05.795 | WARNING  | providers.embeddings.embedding_provider:embed_batch:46 - Batch embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:40:05.795 | WARNING  | rag.ingestion.embedding_pipeline:embed_and_index:35 - Embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:40:06.092 | WARNING  | providers.embeddings.embedding_provider:embed_text:28 - Embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:40:06.092 | WARNING  | rag.retrieval.search:search_similar:21 - Query embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:40:06.290 | WARNING  | providers.embeddings.embedding_provider:embed_text:28 - Embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:40:06.290 | WARNING  | rag.retrieval.search:search_similar:21 - Query embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:40:22.653 | INFO     | services.research_service:run_research:21 - Research started: 5a1dd446-365b-4db5-8294-a43aedd826a9 for AAPL
-2026-06-22 12:40:34.852 | WARNING  | providers.embeddings.embedding_provider:embed_batch:46 - Batch embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:40:34.852 | WARNING  | rag.ingestion.embedding_pipeline:embed_and_index:35 - Embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:40:35.125 | WARNING  | providers.embeddings.embedding_provider:embed_text:28 - Embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:40:35.125 | WARNING  | rag.retrieval.search:search_similar:21 - Query embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:40:35.298 | WARNING  | providers.embeddings.embedding_provider:embed_text:28 - Embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:40:35.299 | WARNING  | rag.retrieval.search:search_similar:21 - Query embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:41:09.031 | INFO     | services.research_service:run_research:21 - Research started: 52808d2e-cee4-4af6-afe6-9f974c8d0c5f for AAPL
-2026-06-22 12:41:21.079 | WARNING  | providers.embeddings.embedding_provider:embed_batch:46 - Batch embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:41:21.079 | WARNING  | rag.ingestion.embedding_pipeline:embed_and_index:35 - Embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:41:21.636 | WARNING  | providers.embeddings.embedding_provider:embed_text:28 - Embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:41:21.637 | WARNING  | rag.retrieval.search:search_similar:21 - Query embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:41:21.809 | WARNING  | providers.embeddings.embedding_provider:embed_text:28 - Embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:41:21.809 | WARNING  | rag.retrieval.search:search_similar:21 - Query embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 12:43:46.984 | INFO     | services.research_service:run_research:21 - Research started: 7c6fc10f-73b4-4f21-9e78-5519f0fe79a4 for AAPL
-2026-06-22 12:43:56.126 | WARNING  | providers.finance.sec_client:cik_from_ticker:69 - CIK lookup exception for AAPL: [Errno 11001] getaddrinfo failed
-2026-06-22 12:43:56.128 | WARNING  | tools.sec_tool:get_all_filings:54 - CIK lookup failed for AAPL, falling back to search
-2026-06-22 13:09:16.411 | INFO     | services.research_service:run_research:21 - Research started: f3e2b10b-3d93-4032-9047-38e188cd1410 for AMZN
-2026-06-22 13:09:17.321 | ERROR    | services.research_service:run_research:32 - Traceback (most recent call last):
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_transports\default.py", line 101, in map_httpcore_exceptions
-    yield
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_transports\default.py", line 394, in handle_async_request
-    resp = await self._pool.handle_async_request(req)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection_pool.py", line 256, in handle_async_request
-    raise exc from None
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection_pool.py", line 236, in handle_async_request
-    response = await connection.handle_async_request(
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        pool_request.request
-        ^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection.py", line 101, in handle_async_request
-    raise exc
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection.py", line 78, in handle_async_request
-    stream = await self._connect(request)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection.py", line 124, in _connect
-    stream = await self._network_backend.connect_tcp(**kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_backends\auto.py", line 31, in connect_tcp
-    return await self._backend.connect_tcp(
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    ...<5 lines>...
-    )
-    ^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_backends\anyio.py", line 113, in connect_tcp
-    with map_exceptions(exc_map):
-         ~~~~~~~~~~~~~~^^^^^^^^^
-  File "C:\Program Files\Python313\Lib\contextlib.py", line 162, in __exit__
-    self.gen.throw(value)
-    ~~~~~~~~~~~~~~^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_exceptions.py", line 14, in map_exceptions
-    raise to_exc(exc) from exc
-httpcore.ConnectError: [Errno 11001] getaddrinfo failed
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\groq\_base_client.py", line 1856, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\groq\_base_client.py", line 1655, in request
+    raise self._make_status_error_from_response(err.response) from None
+groq.NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}
 
 The above exception was the direct cause of the following exception:
 
@@ -542,784 +173,390 @@ Traceback (most recent call last):
   File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\_internal\_runnable.py", line 501, in ainvoke
     ret = await self.afunc(*args, **kwargs)
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\graph\nodes.py", line 24, in news_node
-    output = await _news.run(symbol)
-             ^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\agents\news_agent.py", line 8, in run
-    raw = await self._tool.get_news(symbol)
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\tools\news_tool.py", line 16, in get_news
-    articles = await self._client.get_company_news(
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    ...<3 lines>...
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\graph\nodes.py", line 141, in aggregation_node
+    output = await _aggregation.run(agent_outputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\agents\aggregation_agent.py", line 24, in run
+    return await self._llm_aggregate(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+        news, financial, market, sec, memory, qdrant,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     )
     ^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\providers\finance\finnhub_client.py", line 22, in get_company_news
-    resp = await client.get(url, params=params)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1768, in get
-    return await self.request(
-           ^^^^^^^^^^^^^^^^^^^
-    ...<9 lines>...
-    )
-    ^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1540, in request
-    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1629, in send
-    response = await self._send_handling_auth(
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\agents\aggregation_agent.py", line 59, in _llm_aggregate
+    resp = await self._llm.complete(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\providers\llm\gateway.py", line 16, in complete
+    return await self._groq.complete(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\providers\llm\groq_provider.py", line 41, in complete
+    raise LLMError(str(e)) from e
+core.exceptions.LLMError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}
+During task with name 'aggregation_agent' and id '03362d5a-8383-b071-80d1-2ed5d7ce8927'
+
+2026-11-05 17:43:29.713 | INFO     | services.research_service:run_research:21 - Research started: 89209a78-0c2e-40a0-99dc-7438759675c4 for TSLA
+2026-11-05 17:43:35.975 | WARNING  | tools.market_tool:get_market_data:19 - Quote fetch failed for TSLA: [finnhub error] quote failed: {"error":"Too many requests. Please try again later."}
+2026-11-05 17:43:41.709 | ERROR    | providers.llm.groq_provider:complete:40 - Groq error: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}
+2026-11-05 17:43:41.711 | WARNING  | agents.sec_agent:_llm_insights:109 - LLM SEC insights failed: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}
+2026-11-05 17:43:42.308 | INFO     | vectorstore.qdrant_client:get_qdrant_client:15 - Qdrant client initialised → http://localhost:6333
+2026-11-05 17:43:44.630 | WARNING  | rag.ingestion.embedding_pipeline:embed_and_index:26 - Could not ensure collections: All connection attempts failed
+2026-11-05 17:43:48.545 | WARNING  | rag.retrieval.search:search_similar:46 - Qdrant search failed: All connection attempts failed
+2026-11-05 17:43:51.655 | WARNING  | rag.retrieval.search:search_similar:46 - Qdrant search failed: All connection attempts failed
+2026-11-05 17:43:51.742 | ERROR    | providers.llm.groq_provider:complete:40 - Groq error: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}
+2026-11-05 17:43:52.090 | ERROR    | services.research_service:run_research:32 - Traceback (most recent call last):
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\providers\llm\groq_provider.py", line 23, in complete
+    resp = await self._client.chat.completions.create(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     ...<4 lines>...
     )
     ^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1657, in _send_handling_auth
-    response = await self._send_handling_redirects(
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\groq\resources\chat\completions.py", line 941, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+    ...<47 lines>...
+    )
+    ^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\groq\_base_client.py", line 1856, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\groq\_base_client.py", line 1655, in request
+    raise self._make_status_error_from_response(err.response) from None
+groq.NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\services\research_service.py", line 24, in run_research
+    result = await run_research_workflow(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     ...<3 lines>...
     )
     ^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1694, in _send_handling_redirects
-    response = await self._send_single_request(request)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1730, in _send_single_request
-    response = await transport.handle_async_request(request)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_transports\default.py", line 393, in handle_async_request
-    with map_httpcore_exceptions():
-         ~~~~~~~~~~~~~~~~~~~~~~~^^
-  File "C:\Program Files\Python313\Lib\contextlib.py", line 162, in __exit__
-    self.gen.throw(value)
-    ~~~~~~~~~~~~~~^^^^^^^
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_transports\default.py", line 118, in map_httpcore_exceptions
-    raise mapped_exc(message) from exc
-httpx.ConnectError: [Errno 11001] getaddrinfo failed
-During task with name 'news_agent' and id 'db51e6e5-4950-7949-2679-c05e12736ca7'
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\graph\workflow.py", line 64, in run_research_workflow
+    result = await _compiled.ainvoke(initial_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\main.py", line 4105, in ainvoke
+    async for chunk in self.astream(
+    ...<30 lines>...
+            chunks.append(chunk)
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\main.py", line 3455, in astream
+    async for _ in runner.atick(
+    ...<16 lines>...
+            yield o
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\_runner.py", line 396, in atick
+    await arun_with_retry(
+    ...<15 lines>...
+    )
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\_retry.py", line 744, in arun_with_retry
+    return await task.proc.ainvoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\_internal\_runnable.py", line 733, in ainvoke
+    input = await asyncio.create_task(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+        step.ainvoke(input, config, **kwargs), context=context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\_internal\_runnable.py", line 501, in ainvoke
+    ret = await self.afunc(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\graph\nodes.py", line 141, in aggregation_node
+    output = await _aggregation.run(agent_outputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\agents\aggregation_agent.py", line 24, in run
+    return await self._llm_aggregate(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+        news, financial, market, sec, memory, qdrant,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\agents\aggregation_agent.py", line 59, in _llm_aggregate
+    resp = await self._llm.complete(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\providers\llm\gateway.py", line 16, in complete
+    return await self._groq.complete(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\providers\llm\groq_provider.py", line 41, in complete
+    raise LLMError(str(e)) from e
+core.exceptions.LLMError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}
+During task with name 'aggregation_agent' and id '1756da25-881a-e93d-5afa-42b7b61a03e2'
 
-2026-06-22 13:12:21.064 | INFO     | services.research_service:run_research:21 - Research started: cd10fa65-83dd-4e7a-87e5-3f11d6506fc4 for AMZN
-2026-06-22 13:12:21.471 | WARNING  | tools.news_tool:get_news:28 - News fetch failed for AMZN: [Errno 11001] getaddrinfo failed
-2026-06-22 13:12:29.567 | WARNING  | providers.finance.sec_client:cik_from_ticker:69 - CIK lookup exception for AMZN: [Errno 11001] getaddrinfo failed
-2026-06-22 13:12:29.568 | WARNING  | tools.sec_tool:get_all_filings:54 - CIK lookup failed for AMZN, falling back to search
-2026-06-22 13:13:50.106 | INFO     | services.research_service:run_research:21 - Research started: 529c1667-626a-44dc-b208-0cc624a435c0 for AAPL
-2026-06-22 13:13:59.566 | WARNING  | providers.finance.sec_client:cik_from_ticker:69 - CIK lookup exception for AAPL: [Errno 11001] getaddrinfo failed
-2026-06-22 13:13:59.569 | WARNING  | tools.sec_tool:get_all_filings:54 - CIK lookup failed for AAPL, falling back to search
-2026-06-22 13:14:34.329 | INFO     | services.research_service:run_research:21 - Research started: 68ca3df2-c754-41ae-89e3-b55952d6cc02 for AAPL
-2026-06-22 13:14:43.213 | WARNING  | providers.finance.sec_client:get_submissions:93 - Submissions fetch failed for CIK 0000320193: [Errno 11001] getaddrinfo failed
-2026-06-22 13:14:47.000 | INFO     | vectorstore.qdrant_client:get_qdrant_client:15 - Qdrant client initialised → http://localhost:6333
-2026-06-22 13:14:47.575 | WARNING  | providers.embeddings.embedding_provider:embed_batch:46 - Batch embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 13:14:47.576 | WARNING  | rag.ingestion.embedding_pipeline:embed_and_index:35 - Embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 13:14:47.853 | WARNING  | providers.embeddings.embedding_provider:embed_text:28 - Embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 13:14:47.853 | WARNING  | rag.retrieval.search:search_similar:21 - Query embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 13:14:48.042 | WARNING  | providers.embeddings.embedding_provider:embed_text:28 - Embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 13:14:48.043 | WARNING  | rag.retrieval.search:search_similar:21 - Query embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 13:17:58.912 | INFO     | services.research_service:run_research:21 - Research started: 9512b555-3f3b-4e04-a3c6-f158527f2f9f for AAPL
-2026-06-22 13:17:59.395 | WARNING  | tools.news_tool:get_news:28 - News fetch failed for AAPL: [Errno 11001] getaddrinfo failed
-2026-06-22 13:18:07.476 | WARNING  | providers.finance.sec_client:cik_from_ticker:69 - CIK lookup exception for AAPL: [Errno 11001] getaddrinfo failed
-2026-06-22 13:18:07.479 | WARNING  | tools.sec_tool:get_all_filings:54 - CIK lookup failed for AAPL, falling back to search
-2026-06-22 13:18:35.662 | INFO     | services.research_service:run_research:21 - Research started: 41e96cf9-9ad0-402f-90ee-498ff0702ab9 for AAPL
-2026-06-22 13:18:47.878 | INFO     | vectorstore.qdrant_client:get_qdrant_client:15 - Qdrant client initialised → http://localhost:6333
-2026-06-22 13:18:48.444 | WARNING  | providers.embeddings.embedding_provider:embed_batch:46 - Batch embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 13:18:48.444 | WARNING  | rag.ingestion.embedding_pipeline:embed_and_index:35 - Embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 13:18:48.705 | WARNING  | providers.embeddings.embedding_provider:embed_text:28 - Embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 13:18:48.705 | WARNING  | rag.retrieval.search:search_similar:21 - Query embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 13:18:48.914 | WARNING  | providers.embeddings.embedding_provider:embed_text:28 - Embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 13:18:48.914 | WARNING  | rag.retrieval.search:search_similar:21 - Query embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 13:21:46.354 | INFO     | services.research_service:run_research:21 - Research started: 6a2b8ba5-3fde-445c-8786-1951c010a447 for AAPL
-2026-06-22 13:21:55.129 | WARNING  | providers.finance.sec_client:cik_from_ticker:69 - CIK lookup exception for AAPL: [Errno 11001] getaddrinfo failed
-2026-06-22 13:21:55.131 | WARNING  | tools.sec_tool:get_all_filings:54 - CIK lookup failed for AAPL, falling back to search
-2026-06-22 13:22:05.817 | INFO     | services.research_service:run_research:21 - Research started: 099e79bb-aa7d-48df-bb9e-bab363721b56 for AAPL
-2026-06-22 13:22:17.933 | INFO     | vectorstore.qdrant_client:get_qdrant_client:15 - Qdrant client initialised → http://localhost:6333
-2026-06-22 13:22:18.484 | WARNING  | providers.embeddings.embedding_provider:embed_batch:46 - Batch embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 13:22:18.484 | WARNING  | rag.ingestion.embedding_pipeline:embed_and_index:35 - Embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 13:22:18.759 | WARNING  | providers.embeddings.embedding_provider:embed_text:28 - Embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 13:22:18.760 | WARNING  | rag.retrieval.search:search_similar:21 - Query embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 13:22:18.939 | WARNING  | providers.embeddings.embedding_provider:embed_text:28 - Embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 13:22:18.939 | WARNING  | rag.retrieval.search:search_similar:21 - Query embedding failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/text-embedding-004 is not found for API version v1beta, or is not supported for embedContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
-2026-06-22 13:25:29.452 | INFO     | services.research_service:run_research:21 - Research started: a86809d0-ee8f-49bd-a52d-5f81b92c5194 for AAPL
-2026-06-22 13:25:29.954 | WARNING  | tools.news_tool:get_news:28 - News fetch failed for AAPL: [Errno 11001] getaddrinfo failed
-2026-06-22 13:25:38.139 | WARNING  | providers.finance.sec_client:cik_from_ticker:69 - CIK lookup exception for AAPL: [Errno 11001] getaddrinfo failed
-2026-06-22 13:25:38.142 | WARNING  | tools.sec_tool:get_all_filings:54 - CIK lookup failed for AAPL, falling back to search
-2026-06-22 13:26:08.224 | INFO     | services.research_service:run_research:21 - Research started: ddfa7fae-85ff-4951-a040-9459912bd6bb for AAPL
-2026-06-22 13:26:17.863 | WARNING  | providers.finance.sec_client:get_submissions:93 - Submissions fetch failed for CIK 0000320193: [Errno 11001] getaddrinfo failed
-2026-06-22 13:26:22.151 | INFO     | vectorstore.qdrant_client:get_qdrant_client:15 - Qdrant client initialised → http://localhost:6333
-2026-06-22 13:26:23.025 | INFO     | vectorstore.collections:ensure_collections:31 - Created Qdrant collection: sec_filings
-2026-06-22 13:26:23.471 | INFO     | vectorstore.collections:ensure_collections:31 - Created Qdrant collection: reports
-2026-06-22 13:26:24.546 | INFO     | rag.ingestion.embedding_pipeline:embed_and_index:56 - Indexed 1 chunks for AAPL in 'sec_filings'
-2026-06-22 13:26:25.208 | WARNING  | rag.retrieval.search:search_similar:45 - Qdrant search failed: 'AsyncQdrantClient' object has no attribute 'search'
-2026-06-22 13:26:25.732 | WARNING  | rag.retrieval.search:search_similar:45 - Qdrant search failed: 'AsyncQdrantClient' object has no attribute 'search'
-2026-06-22 13:27:58.537 | INFO     | services.research_service:run_research:21 - Research started: 4bb07030-3b9a-49f6-9e36-f38b40cb1405 for AAPL
-2026-06-22 13:28:10.033 | WARNING  | providers.finance.sec_client:get_submissions:93 - Submissions fetch failed for CIK 0000320193: [Errno 11001] getaddrinfo failed
-2026-06-22 13:28:14.751 | INFO     | rag.ingestion.embedding_pipeline:embed_and_index:56 - Indexed 1 chunks for AAPL in 'sec_filings'
-2026-06-22 13:28:15.835 | WARNING  | rag.retrieval.search:search_similar:45 - Qdrant search failed: 'AsyncQdrantClient' object has no attribute 'search'
-2026-06-22 13:28:16.389 | WARNING  | rag.retrieval.search:search_similar:45 - Qdrant search failed: 'AsyncQdrantClient' object has no attribute 'search'
-2026-06-22 13:28:56.313 | INFO     | services.research_service:run_research:21 - Research started: 45792f90-6280-47c0-8816-227d6a16b771 for NVDA
-2026-06-22 13:29:05.012 | WARNING  | providers.finance.sec_client:cik_from_ticker:69 - CIK lookup exception for NVDA: [Errno 11001] getaddrinfo failed
-2026-06-22 13:29:05.015 | WARNING  | tools.sec_tool:get_all_filings:54 - CIK lookup failed for NVDA, falling back to search
-2026-06-22 13:29:28.124 | INFO     | services.research_service:run_research:21 - Research started: cf8162ce-3ebb-4fc0-a116-cb2cae91fac4 for NVDA
-2026-06-22 13:29:37.754 | WARNING  | providers.finance.sec_client:get_submissions:93 - Submissions fetch failed for CIK 0001045810: [Errno 11001] getaddrinfo failed
-2026-06-22 13:29:42.898 | INFO     | rag.ingestion.embedding_pipeline:embed_and_index:56 - Indexed 1 chunks for NVDA in 'sec_filings'
-2026-06-22 13:29:43.567 | WARNING  | rag.retrieval.search:search_similar:45 - Qdrant search failed: 'AsyncQdrantClient' object has no attribute 'search'
-2026-06-22 13:29:44.148 | WARNING  | rag.retrieval.search:search_similar:45 - Qdrant search failed: 'AsyncQdrantClient' object has no attribute 'search'
-2026-06-22 13:34:54.763 | INFO     | services.research_service:run_research:21 - Research started: 09660b1e-2597-4b56-9701-304140d97d3d for NVDA
-2026-06-22 13:34:56.393 | ERROR    | tools.financial_tool:get_financials:22 - Financial fetch failed for NVDA
-Traceback (most recent call last):
-
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_transports\default.py", line 101, in map_httpcore_exceptions
-    yield
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_transports\default.py", line 394, in handle_async_request
-    resp = await self._pool.handle_async_request(req)
-                 │    │     │                    └ <Request [b'GET']>
-                 │    │     └ <function AsyncConnectionPool.handle_async_request at 0x000002576703E160>
-                 │    └ <AsyncConnectionPool [Requests: 0 active, 0 queued | Connections: 0 active, 0 idle]>
-                 └ <httpx.AsyncHTTPTransport object at 0x00000257670D37A0>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection_pool.py", line 256, in handle_async_request
-    raise exc from None
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection_pool.py", line 236, in handle_async_request
-    response = await connection.handle_async_request(
-                     │          └ <function AsyncHTTPConnection.handle_async_request at 0x000002576703D260>
-                     └ <AsyncHTTPConnection [CONNECTION FAILED]>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection.py", line 101, in handle_async_request
-    raise exc
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection.py", line 78, in handle_async_request
-    stream = await self._connect(request)
-                   │    │        └ <Request [b'GET']>
-                   │    └ <function AsyncHTTPConnection._connect at 0x000002576703D300>
-                   └ <AsyncHTTPConnection [CONNECTION FAILED]>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection.py", line 124, in _connect
-    stream = await self._network_backend.connect_tcp(**kwargs)
-                   │    │                │             └ {'host': 'financialmodelingprep.com', 'port': 443, 'local_address': None, 'timeout': 15, 'socket_options': None}
-                   │    │                └ <function AutoBackend.connect_tcp at 0x00000257670371A0>
-                   │    └ <httpcore._backends.auto.AutoBackend object at 0x00000257670D3020>
-                   └ <AsyncHTTPConnection [CONNECTION FAILED]>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_backends\auto.py", line 31, in connect_tcp
-    return await self._backend.connect_tcp(
-                 │    │        └ <function AnyIOBackend.connect_tcp at 0x0000025767052B60>
-                 │    └ <httpcore.AnyIOBackend object at 0x00000257670BFED0>
-                 └ <httpcore._backends.auto.AutoBackend object at 0x00000257670D3020>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_backends\anyio.py", line 113, in connect_tcp
-    with map_exceptions(exc_map):
-         │              └ {<class 'TimeoutError'>: <class 'httpcore.ConnectTimeout'>, <class 'OSError'>: <class 'httpcore.ConnectError'>, <class 'anyio...
-         └ <function map_exceptions at 0x0000025766EF7C40>
-  File "C:\Program Files\Python313\Lib\contextlib.py", line 162, in __exit__
-    self.gen.throw(value)
-    │    │   │     └ gaierror(11001, 'getaddrinfo failed')
-    │    │   └ <method 'throw' of 'generator' objects>
-    │    └ <generator object map_exceptions at 0x000002576713C130>
-    └ <contextlib._GeneratorContextManager object at 0x0000025767092580>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_exceptions.py", line 14, in map_exceptions
-    raise to_exc(exc) from exc
-          └ <class 'httpcore.ConnectError'>
-
-httpcore.ConnectError: [Errno 11001] getaddrinfo failed
-
+2026-11-05 17:50:53.910 | INFO     | services.research_service:run_research:21 - Research started: 0ffc76cc-8db0-48a2-91e7-f0ef6718993c for TSLA
+2026-11-05 17:51:04.111 | ERROR    | providers.llm.groq_provider:complete:40 - Groq error: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}
+2026-11-05 17:51:04.111 | WARNING  | agents.sec_agent:_llm_insights:109 - LLM SEC insights failed: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}
+2026-11-05 17:51:04.390 | INFO     | vectorstore.qdrant_client:get_qdrant_client:15 - Qdrant client initialised → http://localhost:6333
+2026-11-05 17:51:06.679 | WARNING  | rag.ingestion.embedding_pipeline:embed_and_index:26 - Could not ensure collections: All connection attempts failed
+2026-11-05 17:51:09.614 | WARNING  | rag.retrieval.search:search_similar:46 - Qdrant search failed: All connection attempts failed
+2026-11-05 17:51:12.459 | WARNING  | rag.retrieval.search:search_similar:46 - Qdrant search failed: All connection attempts failed
+2026-11-05 17:51:12.520 | ERROR    | providers.llm.groq_provider:complete:40 - Groq error: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}
+2026-11-05 17:51:12.556 | ERROR    | services.research_service:run_research:32 - Traceback (most recent call last):
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\providers\llm\groq_provider.py", line 23, in complete
+    resp = await self._client.chat.completions.create(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\groq\resources\chat\completions.py", line 941, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+    ...<47 lines>...
+    )
+    ^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\groq\_base_client.py", line 1856, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\groq\_base_client.py", line 1655, in request
+    raise self._make_status_error_from_response(err.response) from None
+groq.NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}
 
 The above exception was the direct cause of the following exception:
 
+Traceback (most recent call last):
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\services\research_service.py", line 24, in run_research
+    result = await run_research_workflow(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\graph\workflow.py", line 64, in run_research_workflow
+    result = await _compiled.ainvoke(initial_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\main.py", line 4105, in ainvoke
+    async for chunk in self.astream(
+    ...<30 lines>...
+            chunks.append(chunk)
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\main.py", line 3455, in astream
+    async for _ in runner.atick(
+    ...<16 lines>...
+            yield o
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\_runner.py", line 396, in atick
+    await arun_with_retry(
+    ...<15 lines>...
+    )
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\_retry.py", line 744, in arun_with_retry
+    return await task.proc.ainvoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\_internal\_runnable.py", line 733, in ainvoke
+    input = await asyncio.create_task(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+        step.ainvoke(input, config, **kwargs), context=context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\_internal\_runnable.py", line 501, in ainvoke
+    ret = await self.afunc(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\graph\nodes.py", line 141, in aggregation_node
+    output = await _aggregation.run(agent_outputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\agents\aggregation_agent.py", line 24, in run
+    return await self._llm_aggregate(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+        news, financial, market, sec, memory, qdrant,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\agents\aggregation_agent.py", line 59, in _llm_aggregate
+    resp = await self._llm.complete(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\providers\llm\gateway.py", line 16, in complete
+    return await self._groq.complete(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\providers\llm\groq_provider.py", line 41, in complete
+    raise LLMError(str(e)) from e
+core.exceptions.LLMError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}
+During task with name 'aggregation_agent' and id '296e2f3c-cb22-c3fd-2e64-dbdb6b8f8b1b'
 
+2026-11-05 18:27:34.240 | INFO     | services.research_service:run_research:21 - Research started: 1682cc40-fb4a-4757-8463-ee45d597fe1b for TSLA
+2026-11-05 18:27:45.371 | INFO     | vectorstore.qdrant_client:get_qdrant_client:15 - Qdrant client initialised → http://localhost:6333
+2026-11-05 18:27:46.167 | INFO     | vectorstore.collections:ensure_collections:31 - Created Qdrant collection: sec_filings
+2026-11-05 18:27:46.584 | INFO     | vectorstore.collections:ensure_collections:31 - Created Qdrant collection: reports
+2026-11-05 18:27:48.297 | INFO     | rag.ingestion.embedding_pipeline:embed_and_index:56 - Indexed 1 chunks for TSLA in 'sec_filings'
+2026-11-05 18:41:27.449 | INFO     | services.research_service:run_research:21 - Research started: 95084c83-189e-49b9-8e4b-d470a40480c9 for TSLA
+2026-11-05 18:41:32.759 | INFO     | vectorstore.qdrant_client:get_qdrant_client:15 - Qdrant client initialised → http://localhost:6333
+2026-11-05 18:41:34.477 | INFO     | rag.ingestion.embedding_pipeline:embed_and_index:56 - Indexed 1 chunks for TSLA in 'sec_filings'
+2026-11-05 18:42:59.676 | INFO     | services.research_service:run_research:21 - Research started: cf56f997-54a7-4dfb-8b61-fed6a540086b for TSLA
+2026-11-05 18:43:02.982 | INFO     | rag.ingestion.embedding_pipeline:embed_and_index:56 - Indexed 1 chunks for TSLA in 'sec_filings'
+2026-11-05 18:43:51.415 | INFO     | services.research_service:run_research:21 - Research started: c7e1d92a-97b6-401e-a210-f3fa91c0e765 for TSLA
+2026-11-05 18:43:54.191 | INFO     | rag.ingestion.embedding_pipeline:embed_and_index:56 - Indexed 1 chunks for TSLA in 'sec_filings'
+2026-11-05 18:47:43.976 | INFO     | services.research_service:run_research:21 - Research started: a7cae381-b029-4875-a2ff-96cb80de286d for TSLA
+2026-11-05 18:47:49.049 | INFO     | vectorstore.qdrant_client:get_qdrant_client:15 - Qdrant client initialised → http://localhost:6333
+2026-11-05 18:47:50.480 | INFO     | rag.ingestion.embedding_pipeline:embed_and_index:56 - Indexed 1 chunks for TSLA in 'sec_filings'
+2026-11-05 18:51:30.599 | INFO     | services.research_service:run_research:21 - Research started: f5a795dd-4c5d-48cc-928b-d230617ba30f for TSLA
+2026-11-05 18:51:34.546 | INFO     | vectorstore.qdrant_client:get_qdrant_client:15 - Qdrant client initialised → http://localhost:6333
+2026-11-05 18:51:35.741 | INFO     | rag.ingestion.embedding_pipeline:embed_and_index:56 - Indexed 1 chunks for TSLA in 'sec_filings'
+2026-11-05 19:10:04.035 | INFO     | services.research_service:run_research:21 - Research started: 3aaa6873-6197-475d-ab2b-1a1695de2289 for TSLA
+2026-11-05 19:10:09.472 | WARNING  | rag.ingestion.embedding_pipeline:embed_and_index:26 - Could not ensure collections: All connection attempts failed
+2026-11-05 19:10:11.779 | WARNING  | rag.retrieval.search:search_similar:46 - Qdrant search failed: All connection attempts failed
+2026-11-05 19:10:14.087 | WARNING  | rag.retrieval.search:search_similar:46 - Qdrant search failed: All connection attempts failed
+2026-11-05 19:11:17.074 | INFO     | services.research_service:run_research:21 - Research started: 68b7302b-0bc6-4418-a1cb-0e2a2447a13f for TSLA
+2026-11-05 19:11:19.883 | INFO     | rag.ingestion.embedding_pipeline:embed_and_index:56 - Indexed 1 chunks for TSLA in 'sec_filings'
+2026-11-05 19:11:43.841 | INFO     | services.research_service:run_research:21 - Research started: 90a94e0c-b76f-40d8-a14e-98d4c7032836 for TSLA
+2026-11-05 19:11:47.837 | INFO     | rag.ingestion.embedding_pipeline:embed_and_index:56 - Indexed 1 chunks for TSLA in 'sec_filings'
+2026-11-05 19:12:47.789 | INFO     | services.research_service:run_research:21 - Research started: a930e63b-c131-45c4-abc6-e630810d827e for ANT
+2026-11-05 19:12:50.015 | ERROR    | tools.financial_tool:get_financials:22 - Financial fetch failed for ANT
 Traceback (most recent call last):
 
-  File "<string>", line 1, in <module>
-  File "C:\Program Files\Python313\Lib\multiprocessing\spawn.py", line 122, in spawn_main
-    exitcode = _main(fd, parent_sentinel)
-               │     │   └ 196
-               │     └ 3
-               └ <function _main at 0x00000257469A53A0>
-  File "C:\Program Files\Python313\Lib\multiprocessing\spawn.py", line 135, in _main
-    return self._bootstrap(parent_sentinel)
-           │    │          └ 196
-           │    └ <function BaseProcess._bootstrap at 0x0000025746680540>
-           └ <SpawnProcess name='SpawnProcess-1' parent=3348 started>
-  File "C:\Program Files\Python313\Lib\multiprocessing\process.py", line 313, in _bootstrap
-    self.run()
-    │    └ <function BaseProcess.run at 0x00000257466AFA60>
-    └ <SpawnProcess name='SpawnProcess-1' parent=3348 started>
-  File "C:\Program Files\Python313\Lib\multiprocessing\process.py", line 108, in run
-    self._target(*self._args, **self._kwargs)
-    │    │        │    │        │    └ {'config': <uvicorn.config.Config object at 0x0000025748A73CB0>, 'target': <bound method Server.run of <uvicorn.server.Server...
-    │    │        │    │        └ <SpawnProcess name='SpawnProcess-1' parent=3348 started>
-    │    │        │    └ ()
-    │    │        └ <SpawnProcess name='SpawnProcess-1' parent=3348 started>
-    │    └ <function subprocess_started at 0x0000025748B5E340>
-    └ <SpawnProcess name='SpawnProcess-1' parent=3348 started>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\uvicorn\_subprocess.py", line 80, in subprocess_started
-    target(sockets=sockets)
-    │              └ [<socket.socket fd=604, family=2, type=1, proto=6, laddr=('127.0.0.1', 8000)>]
-    └ <bound method Server.run of <uvicorn.server.Server object at 0x0000025748A73E00>>
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\scripts\uvicorn.exe\__main__.py", line 5, in <module>
+
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\click\core.py", line 1524, in __call__
+    return self.main(*args, **kwargs)
+           │    │     │       └ {}
+           │    │     └ ()
+           │    └ <function Command.main at 0x0000014581DAB880>
+           └ <Command main>
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\click\core.py", line 1445, in main
+    rv = self.invoke(ctx)
+         │    │      └ <click.core.Context object at 0x0000014581E1BB60>
+         │    └ <function Command.invoke at 0x0000014581DAB560>
+         └ <Command main>
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\click\core.py", line 1308, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           │   │      │    │           │   └ {'app': 'main:app', 'host': '127.0.0.1', 'port': 8000, 'uds': None, 'fd': None, 'reload': False, 'reload_dirs': (), 'reload_i...
+           │   │      │    │           └ <click.core.Context object at 0x0000014581E1BB60>
+           │   │      │    └ <function main at 0x0000014581F24720>
+           │   │      └ <Command main>
+           │   └ <function Context.invoke at 0x0000014581DAA7A0>
+           └ <click.core.Context object at 0x0000014581E1BB60>
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\click\core.py", line 877, in invoke
+    return callback(*args, **kwargs)
+           │         │       └ {'app': 'main:app', 'host': '127.0.0.1', 'port': 8000, 'uds': None, 'fd': None, 'reload': False, 'reload_dirs': (), 'reload_i...
+           │         └ ()
+           └ <function main at 0x0000014581F24720>
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\uvicorn\main.py", line 441, in main
+    run(
+    └ <function run at 0x0000014581E8F240>
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\uvicorn\main.py", line 620, in run
+    server.run()
+    │      └ <function Server.run at 0x0000014581E8EA20>
+    └ <uvicorn.server.Server object at 0x00000145830E3770>
   File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\uvicorn\server.py", line 75, in run
     return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
-           │           │    │             │                      │    │      └ <function Config.get_loop_factory at 0x0000025748AE0A40>
-           │           │    │             │                      │    └ <uvicorn.config.Config object at 0x0000025748A73CB0>
-           │           │    │             │                      └ <uvicorn.server.Server object at 0x0000025748A73E00>
-           │           │    │             └ [<socket.socket fd=604, family=2, type=1, proto=6, laddr=('127.0.0.1', 8000)>]
-           │           │    └ <function Server.serve at 0x0000025748B5D260>
-           │           └ <uvicorn.server.Server object at 0x0000025748A73E00>
-           └ <function run at 0x0000025746E07920>
+           │           │    │             │                      │    │      └ <function Config.get_loop_factory at 0x0000014581E2E340>
+           │           │    │             │                      │    └ <uvicorn.config.Config object at 0x0000014581E1BE00>
+           │           │    │             │                      └ <uvicorn.server.Server object at 0x00000145830E3770>
+           │           │    │             └ None
+           │           │    └ <function Server.serve at 0x0000014581E8EAC0>
+           │           └ <uvicorn.server.Server object at 0x00000145830E3770>
+           └ <function run at 0x00000145FF82DDA0>
   File "C:\Program Files\Python313\Lib\asyncio\runners.py", line 195, in run
     return runner.run(main)
-           │      │   └ <coroutine object Server.serve at 0x0000025748B6F060>
-           │      └ <function Runner.run at 0x0000025748826340>
-           └ <asyncio.runners.Runner object at 0x0000025748BD4AD0>
+           │      │   └ <coroutine object Server.serve at 0x00000145A1292C00>
+           │      └ <function Runner.run at 0x00000145FFF4A0C0>
+           └ <asyncio.runners.Runner object at 0x00000145830E0EC0>
   File "C:\Program Files\Python313\Lib\asyncio\runners.py", line 118, in run
     return self._loop.run_until_complete(task)
            │    │     │                  └ <Task pending name='Task-1' coro=<Server.serve() running at C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\s...
-           │    │     └ <function BaseEventLoop.run_until_complete at 0x000002574881FEC0>
-           │    └ <_WindowsSelectorEventLoop running=True closed=False debug=False>
-           └ <asyncio.runners.Runner object at 0x0000025748BD4AD0>
+           │    │     └ <function BaseEventLoop.run_until_complete at 0x00000145FFF47C40>
+           │    └ <ProactorEventLoop running=True closed=False debug=False>
+           └ <asyncio.runners.Runner object at 0x00000145830E0EC0>
   File "C:\Program Files\Python313\Lib\asyncio\base_events.py", line 712, in run_until_complete
     self.run_forever()
-    │    └ <function BaseEventLoop.run_forever at 0x000002574881FE20>
-    └ <_WindowsSelectorEventLoop running=True closed=False debug=False>
+    │    └ <function BaseEventLoop.run_forever at 0x00000145FFF47BA0>
+    └ <ProactorEventLoop running=True closed=False debug=False>
   File "C:\Program Files\Python313\Lib\asyncio\base_events.py", line 683, in run_forever
     self._run_once()
-    │    └ <function BaseEventLoop._run_once at 0x0000025748825C60>
-    └ <_WindowsSelectorEventLoop running=True closed=False debug=False>
+    │    └ <function BaseEventLoop._run_once at 0x00000145FFF499E0>
+    └ <ProactorEventLoop running=True closed=False debug=False>
   File "C:\Program Files\Python313\Lib\asyncio\base_events.py", line 2061, in _run_once
     handle._run()
-    │      └ <function Handle._run at 0x0000025746DF3BA0>
-    └ <Handle Task.task_wakeup()>
+    │      └ <function Handle._run at 0x00000145FFEBF880>
+    └ <Handle <_asyncio.TaskStepMethWrapper object at 0x00000145A1D6F7F0>()>
   File "C:\Program Files\Python313\Lib\asyncio\events.py", line 89, in _run
     self._context.run(self._callback, *self._args)
     │    │            │    │           │    └ <member '_args' of 'Handle' objects>
-    │    │            │    │           └ <Handle Task.task_wakeup()>
+    │    │            │    │           └ <Handle <_asyncio.TaskStepMethWrapper object at 0x00000145A1D6F7F0>()>
     │    │            │    └ <member '_callback' of 'Handle' objects>
-    │    │            └ <Handle Task.task_wakeup()>
+    │    │            └ <Handle <_asyncio.TaskStepMethWrapper object at 0x00000145A1D6F7F0>()>
     │    └ <member '_context' of 'Handle' objects>
-    └ <Handle Task.task_wakeup()>
+    └ <Handle <_asyncio.TaskStepMethWrapper object at 0x00000145A1D6F7F0>()>
   File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\_internal\_runnable.py", line 501, in ainvoke
     ret = await self.afunc(*args, **kwargs)
                 │    │      │       └ {}
-                │    │      └ ({'symbol': 'NVDA', 'user_id': None, 'deep_analysis': False, 'news_data': {'news_summary': "Found 20 recent news articles for...
-                │    └ <function financial_node at 0x00000257670800E0>
+                │    │      └ ({'symbol': 'ANT', 'user_id': None, 'deep_analysis': False, 'news_data': {'news_summary': "Found 20 recent news articles for ...
+                │    └ <function financial_node at 0x00000145A029CA40>
                 └ financial_agent(tags=None, recurse=True, explode_args=False, func_accepts={})
 
   File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\graph\nodes.py", line 33, in financial_node
     output = await _financial.run(symbol)
-                   │          │   └ 'NVDA'
-                   │          └ <function FinancialAgent.run at 0x000002574C3A1940>
-                   └ <agents.financial_agent.FinancialAgent object at 0x0000025767033380>
+                   │          │   └ 'ANT'
+                   │          └ <function FinancialAgent.run at 0x00000145855C27A0>
+                   └ <agents.financial_agent.FinancialAgent object at 0x00000145A0290830>
 
   File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\agents\financial_agent.py", line 9, in run
     raw = await self._tool.get_financials(symbol)
-                │    │     │              └ 'NVDA'
-                │    │     └ <function FinancialTool.get_financials at 0x000002574C3A1C60>
-                │    └ <tools.financial_tool.FinancialTool object at 0x00000257670334D0>
-                └ <agents.financial_agent.FinancialAgent object at 0x0000025767033380>
+                │    │     │              └ 'ANT'
+                │    │     └ <function FinancialTool.get_financials at 0x00000145855C2AC0>
+                │    └ <tools.financial_tool.FinancialTool object at 0x00000145A0290980>
+                └ <agents.financial_agent.FinancialAgent object at 0x00000145A0290830>
 
 > File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\tools\financial_tool.py", line 13, in get_financials
     income, balance, ratios = await self._fetch_all(symbol)
-                                    │    │          └ 'NVDA'
-                                    │    └ <function FinancialTool._fetch_all at 0x000002574C3A2020>
-                                    └ <tools.financial_tool.FinancialTool object at 0x00000257670334D0>
+                                    │    │          └ 'ANT'
+                                    │    └ <function FinancialTool._fetch_all at 0x00000145855C2E80>
+                                    └ <tools.financial_tool.FinancialTool object at 0x00000145A0290980>
 
   File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\tools\financial_tool.py", line 33, in _fetch_all
     income = await self._client.get_income_statement(symbol)
-                   │    │       │                    └ 'NVDA'
-                   │    │       └ <function FMPClient.get_income_statement at 0x000002574C3A1E40>
-                   │    └ <providers.finance.fmp_client.FMPClient object at 0x0000025767033620>
-                   └ <tools.financial_tool.FinancialTool object at 0x00000257670334D0>
+                   │    │       │                    └ 'ANT'
+                   │    │       └ <function FMPClient.get_income_statement at 0x00000145855C2CA0>
+                   │    └ <providers.finance.fmp_client.FMPClient object at 0x00000145A0290AD0>
+                   └ <tools.financial_tool.FinancialTool object at 0x00000145A0290980>
 
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\providers\finance\fmp_client.py", line 27, in get_income_statement
-    r = await c.get(
-              │ └ <function AsyncClient.get at 0x000002574B79B240>
-              └ <httpx.AsyncClient object at 0x00000257670BDD10>
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\providers\finance\fmp_client.py", line 32, in get_income_statement
+    raise ProviderError("fmp", f"income statement failed: {r.text}")
+          │                                                │ └ <property object at 0x0000014584926CA0>
+          │                                                └ <Response [402 Payment Required]>
+          └ <class 'core.exceptions.ProviderError'>
 
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1768, in get
-    return await self.request(
-                 │    └ <function AsyncClient.request at 0x000002574B79ADE0>
-                 └ <httpx.AsyncClient object at 0x00000257670BDD10>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1540, in request
-    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
-                 │    │    │             │                      └ <httpx._client.UseClientDefault object at 0x000002574B774AD0>
-                 │    │    │             └ <httpx._client.UseClientDefault object at 0x000002574B774AD0>
-                 │    │    └ <Request('GET', 'https://financialmodelingprep.com/stable/income-statement?apikey=JydmJmFycp33F48oOiXYs3t1RPZI5kdr&symbol=NVD...
-                 │    └ <function AsyncClient.send at 0x000002574B79AFC0>
-                 └ <httpx.AsyncClient object at 0x00000257670BDD10>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1629, in send
-    response = await self._send_handling_auth(
-                     │    └ <function AsyncClient._send_handling_auth at 0x000002574B79B060>
-                     └ <httpx.AsyncClient object at 0x00000257670BDD10>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1657, in _send_handling_auth
-    response = await self._send_handling_redirects(
-                     │    └ <function AsyncClient._send_handling_redirects at 0x000002574B79B100>
-                     └ <httpx.AsyncClient object at 0x00000257670BDD10>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1694, in _send_handling_redirects
-    response = await self._send_single_request(request)
-                     │    │                    └ <Request('GET', 'https://financialmodelingprep.com/stable/income-statement?apikey=JydmJmFycp33F48oOiXYs3t1RPZI5kdr&symbol=NVD...
-                     │    └ <function AsyncClient._send_single_request at 0x000002574B79B1A0>
-                     └ <httpx.AsyncClient object at 0x00000257670BDD10>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1730, in _send_single_request
-    response = await transport.handle_async_request(request)
-                     │         │                    └ <Request('GET', 'https://financialmodelingprep.com/stable/income-statement?apikey=JydmJmFycp33F48oOiXYs3t1RPZI5kdr&symbol=NVD...
-                     │         └ <function AsyncHTTPTransport.handle_async_request at 0x000002574B78FD80>
-                     └ <httpx.AsyncHTTPTransport object at 0x00000257670D37A0>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_transports\default.py", line 393, in handle_async_request
-    with map_httpcore_exceptions():
-         └ <function map_httpcore_exceptions at 0x000002574B78F380>
-  File "C:\Program Files\Python313\Lib\contextlib.py", line 162, in __exit__
-    self.gen.throw(value)
-    │    │   │     └ ConnectError(gaierror(11001, 'getaddrinfo failed'))
-    │    │   └ <method 'throw' of 'generator' objects>
-    │    └ <generator object map_httpcore_exceptions at 0x00000257670CEB40>
-    └ <contextlib._GeneratorContextManager object at 0x0000025767092900>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_transports\default.py", line 118, in map_httpcore_exceptions
-    raise mapped_exc(message) from exc
-          │          └ '[Errno 11001] getaddrinfo failed'
-          └ <class 'httpx.ConnectError'>
-
-httpx.ConnectError: [Errno 11001] getaddrinfo failed
-2026-06-22 13:35:00.623 | WARNING  | providers.finance.sec_client:cik_from_ticker:69 - CIK lookup exception for NVDA: [Errno 11001] getaddrinfo failed
-2026-06-22 13:35:00.626 | WARNING  | tools.sec_tool:get_all_filings:54 - CIK lookup failed for NVDA, falling back to search
-2026-06-22 13:35:36.560 | INFO     | services.research_service:run_research:21 - Research started: 34396a34-5f61-44c2-90a2-460073c7e7e1 for NVDA
-2026-06-22 13:35:46.366 | WARNING  | providers.finance.sec_client:get_submissions:93 - Submissions fetch failed for CIK 0001045810: [Errno 11001] getaddrinfo failed
-2026-06-22 13:35:50.204 | INFO     | vectorstore.qdrant_client:get_qdrant_client:15 - Qdrant client initialised → http://localhost:6333
-2026-06-22 13:35:51.498 | INFO     | rag.ingestion.embedding_pipeline:embed_and_index:56 - Indexed 1 chunks for NVDA in 'sec_filings'
-2026-06-22 13:35:52.154 | WARNING  | rag.retrieval.search:search_similar:45 - Qdrant search failed: Unknown arguments: ['query_vector']
-2026-06-22 13:35:52.656 | WARNING  | rag.retrieval.search:search_similar:45 - Qdrant search failed: Unknown arguments: ['query_vector']
-2026-06-22 13:37:39.784 | INFO     | services.research_service:run_research:21 - Research started: 82a3b390-0419-466c-ad9a-d6c0b1f37fe6 for NVDA
-2026-06-22 13:37:49.163 | WARNING  | providers.finance.sec_client:get_submissions:93 - Submissions fetch failed for CIK 0001045810: [Errno 11001] getaddrinfo failed
-2026-06-22 13:37:53.468 | INFO     | vectorstore.qdrant_client:get_qdrant_client:15 - Qdrant client initialised → http://localhost:6333
-2026-06-22 13:37:54.893 | INFO     | rag.ingestion.embedding_pipeline:embed_and_index:56 - Indexed 1 chunks for NVDA in 'sec_filings'
-2026-06-22 13:52:35.712 | INFO     | services.research_service:run_research:21 - Research started: 369c4244-6c11-4fac-b69d-f56166ef3674 for NVDA
-2026-06-22 13:52:44.889 | WARNING  | providers.finance.sec_client:cik_from_ticker:69 - CIK lookup exception for NVDA: [Errno 11001] getaddrinfo failed
-2026-06-22 13:52:44.892 | WARNING  | tools.sec_tool:get_all_filings:54 - CIK lookup failed for NVDA, falling back to search
-2026-06-22 13:53:23.054 | INFO     | services.research_service:run_research:21 - Research started: 59b272bf-0e98-4a4c-8004-4691601560f7 for NVDA
-2026-06-22 13:53:32.547 | WARNING  | providers.finance.sec_client:get_submissions:93 - Submissions fetch failed for CIK 0001045810: [Errno 11001] getaddrinfo failed
-2026-06-22 13:53:37.581 | INFO     | rag.ingestion.embedding_pipeline:embed_and_index:56 - Indexed 1 chunks for NVDA in 'sec_filings'
-2026-07-03 22:28:14.430 | INFO     | services.research_service:run_research:21 - Research started: 276704cd-8d82-456b-afce-37e2a202aad5 for AAPL
-2026-07-03 22:28:24.833 | INFO     | vectorstore.qdrant_client:get_qdrant_client:15 - Qdrant client initialised → http://localhost:6333
-2026-07-03 22:28:27.146 | WARNING  | rag.ingestion.embedding_pipeline:embed_and_index:26 - Could not ensure collections: All connection attempts failed
-2026-07-03 22:28:30.063 | WARNING  | rag.retrieval.search:search_similar:46 - Qdrant search failed: All connection attempts failed
-2026-07-03 22:28:32.866 | WARNING  | rag.retrieval.search:search_similar:46 - Qdrant search failed: All connection attempts failed
-2026-07-03 22:28:57.752 | INFO     | services.research_service:run_research:21 - Research started: 61952c8c-f6cb-4790-b955-317f78f41642 for AAPL
-2026-07-03 22:29:09.546 | WARNING  | rag.ingestion.embedding_pipeline:embed_and_index:26 - Could not ensure collections: All connection attempts failed
-2026-07-03 22:29:12.409 | WARNING  | rag.retrieval.search:search_similar:46 - Qdrant search failed: All connection attempts failed
-2026-07-03 22:29:15.260 | WARNING  | rag.retrieval.search:search_similar:46 - Qdrant search failed: All connection attempts failed
-2026-07-03 22:29:40.737 | INFO     | services.research_service:run_research:21 - Research started: 01f9a752-f567-4f08-84c5-07c53049b510 for AAPL
-2026-07-03 22:29:48.051 | WARNING  | providers.finance.sec_client:cik_from_ticker:69 - CIK lookup exception for AAPL: [Errno 11001] getaddrinfo failed
-2026-07-03 22:29:48.054 | WARNING  | tools.sec_tool:get_all_filings:54 - CIK lookup failed for AAPL, falling back to search
-2026-07-03 22:31:18.730 | INFO     | services.research_service:run_research:21 - Research started: b9d63c4c-d589-4864-888a-cd930132f207 for AAPL
-2026-07-03 22:31:28.019 | WARNING  | providers.finance.sec_client:get_submissions:93 - Submissions fetch failed for CIK 0000320193: [Errno 11001] getaddrinfo failed
-2026-07-03 22:31:33.046 | WARNING  | rag.ingestion.embedding_pipeline:embed_and_index:26 - Could not ensure collections: All connection attempts failed
-2026-07-03 22:31:36.240 | WARNING  | rag.retrieval.search:search_similar:46 - Qdrant search failed: All connection attempts failed
-2026-07-03 22:31:39.079 | WARNING  | rag.retrieval.search:search_similar:46 - Qdrant search failed: All connection attempts failed
-2026-07-03 22:38:56.712 | INFO     | services.research_service:run_research:21 - Research started: 734a6565-649f-43f3-a8a7-d59ebc7ad4e2 for AAPL
-2026-07-03 22:39:05.478 | WARNING  | providers.finance.sec_client:cik_from_ticker:69 - CIK lookup exception for AAPL: [Errno 11001] getaddrinfo failed
-2026-07-03 22:39:05.482 | WARNING  | tools.sec_tool:get_all_filings:54 - CIK lookup failed for AAPL, falling back to search
-2026-07-03 22:47:18.088 | INFO     | services.research_service:run_research:21 - Research started: f55c40e9-c921-4b3d-ae7b-454816dfd9a5 for AAPL
-2026-07-03 22:47:19.552 | ERROR    | tools.financial_tool:get_financials:22 - Financial fetch failed for AAPL
-Traceback (most recent call last):
-
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_transports\default.py", line 101, in map_httpcore_exceptions
-    yield
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_transports\default.py", line 394, in handle_async_request
-    resp = await self._pool.handle_async_request(req)
-                 │    │     │                    └ <Request [b'GET']>
-                 │    │     └ <function AsyncConnectionPool.handle_async_request at 0x000002047FACE2A0>
-                 │    └ <AsyncConnectionPool [Requests: 0 active, 0 queued | Connections: 0 active, 0 idle]>
-                 └ <httpx.AsyncHTTPTransport object at 0x0000020403FEE1C0>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection_pool.py", line 256, in handle_async_request
-    raise exc from None
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection_pool.py", line 236, in handle_async_request
-    response = await connection.handle_async_request(
-                     │          └ <function AsyncHTTPConnection.handle_async_request at 0x000002047FACD3A0>
-                     └ <AsyncHTTPConnection [CONNECTION FAILED]>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection.py", line 101, in handle_async_request
-    raise exc
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection.py", line 78, in handle_async_request
-    stream = await self._connect(request)
-                   │    │        └ <Request [b'GET']>
-                   │    └ <function AsyncHTTPConnection._connect at 0x000002047FACD440>
-                   └ <AsyncHTTPConnection [CONNECTION FAILED]>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection.py", line 124, in _connect
-    stream = await self._network_backend.connect_tcp(**kwargs)
-                   │    │                │             └ {'host': 'financialmodelingprep.com', 'port': 443, 'local_address': None, 'timeout': 15, 'socket_options': None}
-                   │    │                └ <function AutoBackend.connect_tcp at 0x000002047FAC72E0>
-                   │    └ <httpcore._backends.auto.AutoBackend object at 0x0000020403FEE9E0>
-                   └ <AsyncHTTPConnection [CONNECTION FAILED]>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_backends\auto.py", line 31, in connect_tcp
-    return await self._backend.connect_tcp(
-                 │    │        └ <function AnyIOBackend.connect_tcp at 0x000002047FAE2CA0>
-                 │    └ <httpcore.AnyIOBackend object at 0x0000020403FEE3A0>
-                 └ <httpcore._backends.auto.AutoBackend object at 0x0000020403FEE9E0>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_backends\anyio.py", line 113, in connect_tcp
-    with map_exceptions(exc_map):
-         │              └ {<class 'TimeoutError'>: <class 'httpcore.ConnectTimeout'>, <class 'OSError'>: <class 'httpcore.ConnectError'>, <class 'anyio...
-         └ <function map_exceptions at 0x000002047F987D80>
-  File "C:\Program Files\Python313\Lib\contextlib.py", line 162, in __exit__
-    self.gen.throw(value)
-    │    │   │     └ gaierror(11001, 'getaddrinfo failed')
-    │    │   └ <method 'throw' of 'generator' objects>
-    │    └ <generator object map_exceptions at 0x000002047FBF1120>
-    └ <contextlib._GeneratorContextManager object at 0x000002047FC0DA90>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_exceptions.py", line 14, in map_exceptions
-    raise to_exc(exc) from exc
-          └ <class 'httpcore.ConnectError'>
-
-httpcore.ConnectError: [Errno 11001] getaddrinfo failed
-
-
-The above exception was the direct cause of the following exception:
-
-
-Traceback (most recent call last):
-
-  File "<string>", line 1, in <module>
-  File "C:\Program Files\Python313\Lib\multiprocessing\spawn.py", line 122, in spawn_main
-    exitcode = _main(fd, parent_sentinel)
-               │     │   └ 204
-               │     └ 3
-               └ <function _main at 0x00000204623B54E0>
-  File "C:\Program Files\Python313\Lib\multiprocessing\spawn.py", line 135, in _main
-    return self._bootstrap(parent_sentinel)
-           │    │          └ 204
-           │    └ <function BaseProcess._bootstrap at 0x0000020462094680>
-           └ <SpawnProcess name='SpawnProcess-1' parent=15252 started>
-  File "C:\Program Files\Python313\Lib\multiprocessing\process.py", line 313, in _bootstrap
-    self.run()
-    │    └ <function BaseProcess.run at 0x00000204620BFBA0>
-    └ <SpawnProcess name='SpawnProcess-1' parent=15252 started>
-  File "C:\Program Files\Python313\Lib\multiprocessing\process.py", line 108, in run
-    self._target(*self._args, **self._kwargs)
-    │    │        │    │        │    └ {'config': <uvicorn.config.Config object at 0x00000204644D3CB0>, 'target': <bound method Server.run of <uvicorn.server.Server...
-    │    │        │    │        └ <SpawnProcess name='SpawnProcess-1' parent=15252 started>
-    │    │        │    └ ()
-    │    │        └ <SpawnProcess name='SpawnProcess-1' parent=15252 started>
-    │    └ <function subprocess_started at 0x00000204645BE480>
-    └ <SpawnProcess name='SpawnProcess-1' parent=15252 started>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\uvicorn\_subprocess.py", line 80, in subprocess_started
-    target(sockets=sockets)
-    │              └ [<socket.socket fd=400, family=2, type=1, proto=6, laddr=('127.0.0.1', 8000)>]
-    └ <bound method Server.run of <uvicorn.server.Server object at 0x00000204644D3E00>>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\uvicorn\server.py", line 75, in run
-    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
-           │           │    │             │                      │    │      └ <function Config.get_loop_factory at 0x0000020464540B80>
-           │           │    │             │                      │    └ <uvicorn.config.Config object at 0x00000204644D3CB0>
-           │           │    │             │                      └ <uvicorn.server.Server object at 0x00000204644D3E00>
-           │           │    │             └ [<socket.socket fd=400, family=2, type=1, proto=6, laddr=('127.0.0.1', 8000)>]
-           │           │    └ <function Server.serve at 0x00000204645BD3A0>
-           │           └ <uvicorn.server.Server object at 0x00000204644D3E00>
-           └ <function run at 0x0000020462867A60>
-  File "C:\Program Files\Python313\Lib\asyncio\runners.py", line 195, in run
-    return runner.run(main)
-           │      │   └ <coroutine object Server.serve at 0x00000204645CF060>
-           │      └ <function Runner.run at 0x0000020464296480>
-           └ <asyncio.runners.Runner object at 0x0000020464638AD0>
-  File "C:\Program Files\Python313\Lib\asyncio\runners.py", line 118, in run
-    return self._loop.run_until_complete(task)
-           │    │     │                  └ <Task pending name='Task-1' coro=<Server.serve() running at C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\s...
-           │    │     └ <function BaseEventLoop.run_until_complete at 0x0000020464294040>
-           │    └ <_WindowsSelectorEventLoop running=True closed=False debug=False>
-           └ <asyncio.runners.Runner object at 0x0000020464638AD0>
-  File "C:\Program Files\Python313\Lib\asyncio\base_events.py", line 712, in run_until_complete
-    self.run_forever()
-    │    └ <function BaseEventLoop.run_forever at 0x000002046428FF60>
-    └ <_WindowsSelectorEventLoop running=True closed=False debug=False>
-  File "C:\Program Files\Python313\Lib\asyncio\base_events.py", line 683, in run_forever
-    self._run_once()
-    │    └ <function BaseEventLoop._run_once at 0x0000020464295DA0>
-    └ <_WindowsSelectorEventLoop running=True closed=False debug=False>
-  File "C:\Program Files\Python313\Lib\asyncio\base_events.py", line 2061, in _run_once
-    handle._run()
-    │      └ <function Handle._run at 0x0000020462853CE0>
-    └ <Handle Task.task_wakeup()>
-  File "C:\Program Files\Python313\Lib\asyncio\events.py", line 89, in _run
-    self._context.run(self._callback, *self._args)
-    │    │            │    │           │    └ <member '_args' of 'Handle' objects>
-    │    │            │    │           └ <Handle Task.task_wakeup()>
-    │    │            │    └ <member '_callback' of 'Handle' objects>
-    │    │            └ <Handle Task.task_wakeup()>
-    │    └ <member '_context' of 'Handle' objects>
-    └ <Handle Task.task_wakeup()>
+core.exceptions.ProviderError: [fmp] income statement failed: Premium Query Parameter: 'Special Endpoint : This value set for 'symbol' is not available under your current subscription please visit our subscription page to upgrade your plan at https://financialmodelingprep.com/
+2026-11-05 19:12:53.046 | WARNING  | tools.market_tool:get_market_data:61 - Polygon ticker details failed for ANT: [polygon error] ticker details failed: {"status":"NOT_FOUND","request_id":"86d9fc8563142846dc91856f4f673173","message":"Ticker not found."}
+2026-11-05 19:12:53.145 | ERROR    | services.research_service:run_research:32 - Traceback (most recent call last):
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\services\research_service.py", line 24, in run_research
+    result = await run_research_workflow(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\graph\workflow.py", line 64, in run_research_workflow
+    result = await _compiled.ainvoke(initial_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\main.py", line 4105, in ainvoke
+    async for chunk in self.astream(
+    ...<30 lines>...
+            chunks.append(chunk)
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\main.py", line 3455, in astream
+    async for _ in runner.atick(
+    ...<16 lines>...
+            yield o
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\_runner.py", line 396, in atick
+    await arun_with_retry(
+    ...<15 lines>...
+    )
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\pregel\_retry.py", line 744, in arun_with_retry
+    return await task.proc.ainvoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\_internal\_runnable.py", line 733, in ainvoke
+    input = await asyncio.create_task(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+        step.ainvoke(input, config, **kwargs), context=context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
   File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\_internal\_runnable.py", line 501, in ainvoke
     ret = await self.afunc(*args, **kwargs)
-                │    │      │       └ {}
-                │    │      └ ({'symbol': 'AAPL', 'user_id': None, 'deep_analysis': False, 'news_data': {'news_summary': "Found 20 recent news articles for...
-                │    └ <function financial_node at 0x000002047FB04220>
-                └ financial_agent(tags=None, recurse=True, explode_args=False, func_accepts={})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\graph\nodes.py", line 42, in market_node
+    output = await _market.run(symbol)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\agents\market_agent.py", line 78, in run
+    f"({percent_change:+.2f}% today)"
+       ^^^^^^^^^^^^^^^^^^^^^
+TypeError: unsupported format string passed to NoneType.__format__
+During task with name 'market_agent' and id 'a00ed485-3890-fb40-4b17-174a723ab0db'
 
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\graph\nodes.py", line 33, in financial_node
-    output = await _financial.run(symbol)
-                   │          │   └ 'AAPL'
-                   │          └ <function FinancialAgent.run at 0x0000020467E01A80>
-                   └ <agents.financial_agent.FinancialAgent object at 0x000002047FAC3380>
-
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\agents\financial_agent.py", line 9, in run
-    raw = await self._tool.get_financials(symbol)
-                │    │     │              └ 'AAPL'
-                │    │     └ <function FinancialTool.get_financials at 0x0000020467E01DA0>
-                │    └ <tools.financial_tool.FinancialTool object at 0x000002047FAC34D0>
-                └ <agents.financial_agent.FinancialAgent object at 0x000002047FAC3380>
-
-> File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\tools\financial_tool.py", line 13, in get_financials
-    income, balance, ratios = await self._fetch_all(symbol)
-                                    │    │          └ 'AAPL'
-                                    │    └ <function FinancialTool._fetch_all at 0x0000020467E02160>
-                                    └ <tools.financial_tool.FinancialTool object at 0x000002047FAC34D0>
-
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\tools\financial_tool.py", line 33, in _fetch_all
-    income = await self._client.get_income_statement(symbol)
-                   │    │       │                    └ 'AAPL'
-                   │    │       └ <function FMPClient.get_income_statement at 0x0000020467E01F80>
-                   │    └ <providers.finance.fmp_client.FMPClient object at 0x000002047FAC3620>
-                   └ <tools.financial_tool.FinancialTool object at 0x000002047FAC34D0>
-
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\providers\finance\fmp_client.py", line 27, in get_income_statement
-    r = await c.get(
-              │ └ <function AsyncClient.get at 0x00000204671FB380>
-              └ <httpx.AsyncClient object at 0x000002047F99F7D0>
-
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1768, in get
-    return await self.request(
-                 │    └ <function AsyncClient.request at 0x00000204671FAF20>
-                 └ <httpx.AsyncClient object at 0x000002047F99F7D0>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1540, in request
-    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
-                 │    │    │             │                      └ <httpx._client.UseClientDefault object at 0x00000204671D4AD0>
-                 │    │    │             └ <httpx._client.UseClientDefault object at 0x00000204671D4AD0>
-                 │    │    └ <Request('GET', 'https://financialmodelingprep.com/stable/income-statement?apikey=JydmJmFycp33F48oOiXYs3t1RPZI5kdr&symbol=AAP...
-                 │    └ <function AsyncClient.send at 0x00000204671FB100>
-                 └ <httpx.AsyncClient object at 0x000002047F99F7D0>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1629, in send
-    response = await self._send_handling_auth(
-                     │    └ <function AsyncClient._send_handling_auth at 0x00000204671FB1A0>
-                     └ <httpx.AsyncClient object at 0x000002047F99F7D0>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1657, in _send_handling_auth
-    response = await self._send_handling_redirects(
-                     │    └ <function AsyncClient._send_handling_redirects at 0x00000204671FB240>
-                     └ <httpx.AsyncClient object at 0x000002047F99F7D0>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1694, in _send_handling_redirects
-    response = await self._send_single_request(request)
-                     │    │                    └ <Request('GET', 'https://financialmodelingprep.com/stable/income-statement?apikey=JydmJmFycp33F48oOiXYs3t1RPZI5kdr&symbol=AAP...
-                     │    └ <function AsyncClient._send_single_request at 0x00000204671FB2E0>
-                     └ <httpx.AsyncClient object at 0x000002047F99F7D0>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1730, in _send_single_request
-    response = await transport.handle_async_request(request)
-                     │         │                    └ <Request('GET', 'https://financialmodelingprep.com/stable/income-statement?apikey=JydmJmFycp33F48oOiXYs3t1RPZI5kdr&symbol=AAP...
-                     │         └ <function AsyncHTTPTransport.handle_async_request at 0x00000204671EFEC0>
-                     └ <httpx.AsyncHTTPTransport object at 0x0000020403FEE1C0>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_transports\default.py", line 393, in handle_async_request
-    with map_httpcore_exceptions():
-         └ <function map_httpcore_exceptions at 0x00000204671EF4C0>
-  File "C:\Program Files\Python313\Lib\contextlib.py", line 162, in __exit__
-    self.gen.throw(value)
-    │    │   │     └ ConnectError(gaierror(11001, 'getaddrinfo failed'))
-    │    │   └ <method 'throw' of 'generator' objects>
-    │    └ <generator object map_httpcore_exceptions at 0x000002047FB5C740>
-    └ <contextlib._GeneratorContextManager object at 0x000002047FC0D940>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_transports\default.py", line 118, in map_httpcore_exceptions
-    raise mapped_exc(message) from exc
-          │          └ '[Errno 11001] getaddrinfo failed'
-          └ <class 'httpx.ConnectError'>
-
-httpx.ConnectError: [Errno 11001] getaddrinfo failed
-2026-07-03 22:47:23.479 | WARNING  | providers.finance.sec_client:cik_from_ticker:69 - CIK lookup exception for AAPL: [Errno 11001] getaddrinfo failed
-2026-07-03 22:47:23.482 | WARNING  | tools.sec_tool:get_all_filings:54 - CIK lookup failed for AAPL, falling back to search
-2026-07-03 22:53:22.203 | INFO     | services.research_service:run_research:21 - Research started: 183b1ce1-3289-4971-b67b-05233ec5108d for TSLA
-2026-07-03 22:53:23.661 | ERROR    | tools.financial_tool:get_financials:22 - Financial fetch failed for TSLA
-Traceback (most recent call last):
-
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_transports\default.py", line 101, in map_httpcore_exceptions
-    yield
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_transports\default.py", line 394, in handle_async_request
-    resp = await self._pool.handle_async_request(req)
-                 │    │     │                    └ <Request [b'GET']>
-                 │    │     └ <function AsyncConnectionPool.handle_async_request at 0x000002047FACE2A0>
-                 │    └ <AsyncConnectionPool [Requests: 0 active, 0 queued | Connections: 0 active, 0 idle]>
-                 └ <httpx.AsyncHTTPTransport object at 0x00000204040672A0>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection_pool.py", line 256, in handle_async_request
-    raise exc from None
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection_pool.py", line 236, in handle_async_request
-    response = await connection.handle_async_request(
-                     │          └ <function AsyncHTTPConnection.handle_async_request at 0x000002047FACD3A0>
-                     └ <AsyncHTTPConnection [CONNECTION FAILED]>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection.py", line 101, in handle_async_request
-    raise exc
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection.py", line 78, in handle_async_request
-    stream = await self._connect(request)
-                   │    │        └ <Request [b'GET']>
-                   │    └ <function AsyncHTTPConnection._connect at 0x000002047FACD440>
-                   └ <AsyncHTTPConnection [CONNECTION FAILED]>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_async\connection.py", line 124, in _connect
-    stream = await self._network_backend.connect_tcp(**kwargs)
-                   │    │                │             └ {'host': 'financialmodelingprep.com', 'port': 443, 'local_address': None, 'timeout': 15, 'socket_options': None}
-                   │    │                └ <function AutoBackend.connect_tcp at 0x000002047FAC72E0>
-                   │    └ <httpcore._backends.auto.AutoBackend object at 0x00000204040672F0>
-                   └ <AsyncHTTPConnection [CONNECTION FAILED]>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_backends\auto.py", line 31, in connect_tcp
-    return await self._backend.connect_tcp(
-                 │    │        └ <function AnyIOBackend.connect_tcp at 0x000002047FAE2CA0>
-                 │    └ <httpcore.AnyIOBackend object at 0x0000020404067570>
-                 └ <httpcore._backends.auto.AutoBackend object at 0x00000204040672F0>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_backends\anyio.py", line 113, in connect_tcp
-    with map_exceptions(exc_map):
-         │              └ {<class 'TimeoutError'>: <class 'httpcore.ConnectTimeout'>, <class 'OSError'>: <class 'httpcore.ConnectError'>, <class 'anyio...
-         └ <function map_exceptions at 0x000002047F987D80>
-  File "C:\Program Files\Python313\Lib\contextlib.py", line 162, in __exit__
-    self.gen.throw(value)
-    │    │   │     └ gaierror(11001, 'getaddrinfo failed')
-    │    │   └ <method 'throw' of 'generator' objects>
-    │    └ <generator object map_exceptions at 0x000002047FBF17B0>
-    └ <contextlib._GeneratorContextManager object at 0x000002040404AC80>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpcore\_exceptions.py", line 14, in map_exceptions
-    raise to_exc(exc) from exc
-          └ <class 'httpcore.ConnectError'>
-
-httpcore.ConnectError: [Errno 11001] getaddrinfo failed
-
-
-The above exception was the direct cause of the following exception:
-
-
-Traceback (most recent call last):
-
-  File "<string>", line 1, in <module>
-  File "C:\Program Files\Python313\Lib\multiprocessing\spawn.py", line 122, in spawn_main
-    exitcode = _main(fd, parent_sentinel)
-               │     │   └ 204
-               │     └ 3
-               └ <function _main at 0x00000204623B54E0>
-  File "C:\Program Files\Python313\Lib\multiprocessing\spawn.py", line 135, in _main
-    return self._bootstrap(parent_sentinel)
-           │    │          └ 204
-           │    └ <function BaseProcess._bootstrap at 0x0000020462094680>
-           └ <SpawnProcess name='SpawnProcess-1' parent=15252 started>
-  File "C:\Program Files\Python313\Lib\multiprocessing\process.py", line 313, in _bootstrap
-    self.run()
-    │    └ <function BaseProcess.run at 0x00000204620BFBA0>
-    └ <SpawnProcess name='SpawnProcess-1' parent=15252 started>
-  File "C:\Program Files\Python313\Lib\multiprocessing\process.py", line 108, in run
-    self._target(*self._args, **self._kwargs)
-    │    │        │    │        │    └ {'config': <uvicorn.config.Config object at 0x00000204644D3CB0>, 'target': <bound method Server.run of <uvicorn.server.Server...
-    │    │        │    │        └ <SpawnProcess name='SpawnProcess-1' parent=15252 started>
-    │    │        │    └ ()
-    │    │        └ <SpawnProcess name='SpawnProcess-1' parent=15252 started>
-    │    └ <function subprocess_started at 0x00000204645BE480>
-    └ <SpawnProcess name='SpawnProcess-1' parent=15252 started>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\uvicorn\_subprocess.py", line 80, in subprocess_started
-    target(sockets=sockets)
-    │              └ [<socket.socket fd=400, family=2, type=1, proto=6, laddr=('127.0.0.1', 8000)>]
-    └ <bound method Server.run of <uvicorn.server.Server object at 0x00000204644D3E00>>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\uvicorn\server.py", line 75, in run
-    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
-           │           │    │             │                      │    │      └ <function Config.get_loop_factory at 0x0000020464540B80>
-           │           │    │             │                      │    └ <uvicorn.config.Config object at 0x00000204644D3CB0>
-           │           │    │             │                      └ <uvicorn.server.Server object at 0x00000204644D3E00>
-           │           │    │             └ [<socket.socket fd=400, family=2, type=1, proto=6, laddr=('127.0.0.1', 8000)>]
-           │           │    └ <function Server.serve at 0x00000204645BD3A0>
-           │           └ <uvicorn.server.Server object at 0x00000204644D3E00>
-           └ <function run at 0x0000020462867A60>
-  File "C:\Program Files\Python313\Lib\asyncio\runners.py", line 195, in run
-    return runner.run(main)
-           │      │   └ <coroutine object Server.serve at 0x00000204645CF060>
-           │      └ <function Runner.run at 0x0000020464296480>
-           └ <asyncio.runners.Runner object at 0x0000020464638AD0>
-  File "C:\Program Files\Python313\Lib\asyncio\runners.py", line 118, in run
-    return self._loop.run_until_complete(task)
-           │    │     │                  └ <Task pending name='Task-1' coro=<Server.serve() running at C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\s...
-           │    │     └ <function BaseEventLoop.run_until_complete at 0x0000020464294040>
-           │    └ <_WindowsSelectorEventLoop running=True closed=False debug=False>
-           └ <asyncio.runners.Runner object at 0x0000020464638AD0>
-  File "C:\Program Files\Python313\Lib\asyncio\base_events.py", line 712, in run_until_complete
-    self.run_forever()
-    │    └ <function BaseEventLoop.run_forever at 0x000002046428FF60>
-    └ <_WindowsSelectorEventLoop running=True closed=False debug=False>
-  File "C:\Program Files\Python313\Lib\asyncio\base_events.py", line 683, in run_forever
-    self._run_once()
-    │    └ <function BaseEventLoop._run_once at 0x0000020464295DA0>
-    └ <_WindowsSelectorEventLoop running=True closed=False debug=False>
-  File "C:\Program Files\Python313\Lib\asyncio\base_events.py", line 2061, in _run_once
-    handle._run()
-    │      └ <function Handle._run at 0x0000020462853CE0>
-    └ <Handle Task.task_wakeup()>
-  File "C:\Program Files\Python313\Lib\asyncio\events.py", line 89, in _run
-    self._context.run(self._callback, *self._args)
-    │    │            │    │           │    └ <member '_args' of 'Handle' objects>
-    │    │            │    │           └ <Handle Task.task_wakeup()>
-    │    │            │    └ <member '_callback' of 'Handle' objects>
-    │    │            └ <Handle Task.task_wakeup()>
-    │    └ <member '_context' of 'Handle' objects>
-    └ <Handle Task.task_wakeup()>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\langgraph\_internal\_runnable.py", line 501, in ainvoke
-    ret = await self.afunc(*args, **kwargs)
-                │    │      │       └ {}
-                │    │      └ ({'symbol': 'TSLA', 'user_id': None, 'deep_analysis': False, 'news_data': {'news_summary': 'Found 20 recent news articles for...
-                │    └ <function financial_node at 0x000002047FB04220>
-                └ financial_agent(tags=None, recurse=True, explode_args=False, func_accepts={})
-
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\graph\nodes.py", line 33, in financial_node
-    output = await _financial.run(symbol)
-                   │          │   └ 'TSLA'
-                   │          └ <function FinancialAgent.run at 0x0000020467E01A80>
-                   └ <agents.financial_agent.FinancialAgent object at 0x000002047FAC3380>
-
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\agents\financial_agent.py", line 9, in run
-    raw = await self._tool.get_financials(symbol)
-                │    │     │              └ 'TSLA'
-                │    │     └ <function FinancialTool.get_financials at 0x0000020467E01DA0>
-                │    └ <tools.financial_tool.FinancialTool object at 0x000002047FAC34D0>
-                └ <agents.financial_agent.FinancialAgent object at 0x000002047FAC3380>
-
-> File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\tools\financial_tool.py", line 13, in get_financials
-    income, balance, ratios = await self._fetch_all(symbol)
-                                    │    │          └ 'TSLA'
-                                    │    └ <function FinancialTool._fetch_all at 0x0000020467E02160>
-                                    └ <tools.financial_tool.FinancialTool object at 0x000002047FAC34D0>
-
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\tools\financial_tool.py", line 33, in _fetch_all
-    income = await self._client.get_income_statement(symbol)
-                   │    │       │                    └ 'TSLA'
-                   │    │       └ <function FMPClient.get_income_statement at 0x0000020467E01F80>
-                   │    └ <providers.finance.fmp_client.FMPClient object at 0x000002047FAC3620>
-                   └ <tools.financial_tool.FinancialTool object at 0x000002047FAC34D0>
-
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\providers\finance\fmp_client.py", line 27, in get_income_statement
-    r = await c.get(
-              │ └ <function AsyncClient.get at 0x00000204671FB380>
-              └ <httpx.AsyncClient object at 0x000002047F99F7D0>
-
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1768, in get
-    return await self.request(
-                 │    └ <function AsyncClient.request at 0x00000204671FAF20>
-                 └ <httpx.AsyncClient object at 0x000002047F99F7D0>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1540, in request
-    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
-                 │    │    │             │                      └ <httpx._client.UseClientDefault object at 0x00000204671D4AD0>
-                 │    │    │             └ <httpx._client.UseClientDefault object at 0x00000204671D4AD0>
-                 │    │    └ <Request('GET', 'https://financialmodelingprep.com/stable/income-statement?apikey=JydmJmFycp33F48oOiXYs3t1RPZI5kdr&symbol=TSL...
-                 │    └ <function AsyncClient.send at 0x00000204671FB100>
-                 └ <httpx.AsyncClient object at 0x000002047F99F7D0>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1629, in send
-    response = await self._send_handling_auth(
-                     │    └ <function AsyncClient._send_handling_auth at 0x00000204671FB1A0>
-                     └ <httpx.AsyncClient object at 0x000002047F99F7D0>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1657, in _send_handling_auth
-    response = await self._send_handling_redirects(
-                     │    └ <function AsyncClient._send_handling_redirects at 0x00000204671FB240>
-                     └ <httpx.AsyncClient object at 0x000002047F99F7D0>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1694, in _send_handling_redirects
-    response = await self._send_single_request(request)
-                     │    │                    └ <Request('GET', 'https://financialmodelingprep.com/stable/income-statement?apikey=JydmJmFycp33F48oOiXYs3t1RPZI5kdr&symbol=TSL...
-                     │    └ <function AsyncClient._send_single_request at 0x00000204671FB2E0>
-                     └ <httpx.AsyncClient object at 0x000002047F99F7D0>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_client.py", line 1730, in _send_single_request
-    response = await transport.handle_async_request(request)
-                     │         │                    └ <Request('GET', 'https://financialmodelingprep.com/stable/income-statement?apikey=JydmJmFycp33F48oOiXYs3t1RPZI5kdr&symbol=TSL...
-                     │         └ <function AsyncHTTPTransport.handle_async_request at 0x00000204671EFEC0>
-                     └ <httpx.AsyncHTTPTransport object at 0x00000204040672A0>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_transports\default.py", line 393, in handle_async_request
-    with map_httpcore_exceptions():
-         └ <function map_httpcore_exceptions at 0x00000204671EF4C0>
-  File "C:\Program Files\Python313\Lib\contextlib.py", line 162, in __exit__
-    self.gen.throw(value)
-    │    │   │     └ ConnectError(gaierror(11001, 'getaddrinfo failed'))
-    │    │   └ <method 'throw' of 'generator' objects>
-    │    └ <generator object map_httpcore_exceptions at 0x000002047FB5C740>
-    └ <contextlib._GeneratorContextManager object at 0x000002040407E5F0>
-  File "C:\A-Projects-gng\Finance-Simulation\stock-research-ai\venv\Lib\site-packages\httpx\_transports\default.py", line 118, in map_httpcore_exceptions
-    raise mapped_exc(message) from exc
-          │          └ '[Errno 11001] getaddrinfo failed'
-          └ <class 'httpx.ConnectError'>
-
-httpx.ConnectError: [Errno 11001] getaddrinfo failed
-2026-07-03 22:53:32.314 | WARNING  | rag.ingestion.embedding_pipeline:embed_and_index:26 - Could not ensure collections: All connection attempts failed
-2026-07-03 22:53:35.263 | WARNING  | rag.retrieval.search:search_similar:46 - Qdrant search failed: All connection attempts failed
-2026-07-03 22:53:38.081 | WARNING  | rag.retrieval.search:search_similar:46 - Qdrant search failed: All connection attempts failed
+2026-11-05 19:13:30.223 | INFO     | services.research_service:run_research:21 - Research started: 48eb171c-9a92-40f1-b3a6-a9ba61193568 for MSFT
+2026-11-05 19:13:44.006 | INFO     | rag.ingestion.embedding_pipeline:embed_and_index:56 - Indexed 1 chunks for MSFT in 'sec_filings'

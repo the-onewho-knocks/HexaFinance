@@ -1,4 +1,6 @@
+
 from tools.market_tool import MarketTool
+
 
 class MarketAgent:
     def __init__(self):
@@ -7,20 +9,48 @@ class MarketAgent:
     async def run(self, symbol: str) -> dict:
         raw = await self._tool.get_market_data(symbol)
 
-        quote = raw.get("quote", {})
-        profile = raw.get("profile", {})
+        quote = raw.get("quote") or {}
+        profile = raw.get("profile") or {}
+
+        quote_source = raw.get("quote_source", "unknown")
 
         if not quote and not profile:
             return {
                 "market_summary": f"Market data unavailable for {symbol}.",
                 "key_metrics": {},
-                "error": raw.get("quote_error") or raw.get("profile_error"),
+                "error": (
+                    raw.get("quote_error")
+                    or raw.get("profile_error")
+                ),
             }
 
-        current_price = quote.get("c", 0)
-        percent_change = quote.get("dp", 0)
-        high = quote.get("h", 0)
-        low = quote.get("l", 0)
+        current_price = 0
+        percent_change = 0
+        high = 0
+        low = 0
+        previous_close = 0
+
+        # Finnhub quote format
+        if quote_source == "finnhub":
+            current_price = quote.get("c", 0)
+            percent_change = quote.get("dp", 0)
+            high = quote.get("h", 0)
+            low = quote.get("l", 0)
+            previous_close = quote.get("pc", 0)
+
+        # Polygon previous-close format
+        elif quote_source == "polygon_previous_close":
+            results = quote.get("results", [])
+
+            if results:
+                previous = results[0]
+
+                current_price = previous.get("c", 0)
+                high = previous.get("h", 0)
+                low = previous.get("l", 0)
+
+                previous_close = current_price
+
         company_name = profile.get("name", symbol)
 
         key_metrics = {
@@ -29,18 +59,33 @@ class MarketAgent:
             "percent_change": percent_change,
             "day_high": high,
             "day_low": low,
+            "previous_close": previous_close,
             "market_cap": profile.get("marketCapitalization"),
             "exchange": profile.get("exchange"),
+            "quote_source": quote_source,
+            "is_live_quote": quote_source == "finnhub",
         }
 
-        summary = (
-            f"{company_name} ({symbol}): ${current_price} "
-            f"({percent_change:+.2f}% today)"
-        )
+        if quote_source == "polygon_previous_close":
+            summary = (
+                f"{company_name} ({symbol}): "
+                f"Previous closing price ${current_price}. "
+                "Live quote unavailable."
+            )
+        elif quote_source == "finnhub":
+            summary = (
+                f"{company_name} ({symbol}): ${current_price} "
+                f"({percent_change:+.2f}% today)"
+            )
+        else:
+            summary = (
+                f"{company_name} ({symbol}): "
+                "Price unavailable."
+            )
 
         return {
             "market_summary": summary,
             "key_metrics": key_metrics,
-            "source": "finnhub+polygon",
+            "source": quote_source,
             "error": None,
         }

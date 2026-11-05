@@ -40,10 +40,10 @@ class ResearchState(TypedDict, total=False):
     investment_thesis: str
     recommendation: str
     confidence_score: float
-    strengths: list[str]
-    risks: list[str]
-    opportunities: list[str]
-    red_flags: list[str]
+    strengths: list[dict[str, str]]
+    risks: list[dict[str, str]]
+    opportunities: list[dict[str, str]]
+    red_flags: list[dict[str, str]]
 
     # Sources
     sources: list[dict[str, Any]]

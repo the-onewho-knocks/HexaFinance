@@ -40,3 +40,49 @@ class PolygonClient:
         data = r.json()
         await cache_set("polygon", f"details:{symbol.upper()}", data, ttl=3600)
         return data
+
+    
+    async def get_previous_close(self, symbol: str) -> dict:
+        """
+        Fetch the previous trading day's OHLCV data.
+        This is a fallback reference price, NOT a live quote.
+        """
+        cache_key = f"previous_close:{symbol.upper()}"
+
+        cached = await cache_get("polygon", cache_key)
+        if cached is not None:
+            return cached
+
+        url = f"{BASE}/aggs/ticker/{symbol}/prev"
+
+        async with httpx.AsyncClient(timeout=15) as client:
+            response = await client.get(
+                url,
+                params={
+                    "apiKey": self._key,
+                    "adjusted": "true",
+                },
+            )
+
+        if response.status_code != 200:
+            raise ProviderError(
+                "polygon error",
+                f"previous close failed: {response.text}",
+            )
+
+        data = response.json()
+
+        if not data.get("results"):
+            raise ProviderError(
+                "polygon error",
+                f"No previous trading data found for {symbol}",
+            )
+
+        await cache_set(
+            "polygon",
+            cache_key,
+            data,
+            ttl=21600,  # 6 hours
+        )
+
+        return data

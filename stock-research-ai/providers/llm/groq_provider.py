@@ -11,7 +11,7 @@ class GroqProvider:
         self._client = AsyncGroq(api_key=settings.groq_api_key)
 
     async def complete(self, req: LLMRequest) -> LLMResponse:
-        model = req.model or "llama-3.3-70b-versatile"
+        model = req.model or "openai/gpt-oss-20b"
         messages = []
 
         if req.system:

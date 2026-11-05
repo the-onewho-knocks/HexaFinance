@@ -35,8 +35,8 @@ class MemoryService:
         key_risks: list[str] | None = None,
         key_strengths: list[str] | None = None,
     ) -> MemoryStoreResult:
-        risks = ", ".join(key_risks or [])
-        strengths = ", ".join(key_strengths or [])
+        risks = self._format_insights(key_risks)
+        strengths = self._format_insights(key_strengths)
 
         text = (
             f"Research summary for {symbol}:\n"
@@ -56,3 +56,20 @@ class MemoryService:
                 "confidence_score": confidence_score,
             },
         )
+    
+    @staticmethod
+    def _format_insights(items: list | None) -> str:
+        formatted = []
+
+        for item in items or []:
+            if isinstance(item, dict):
+                point = item.get("point", "")
+                source = item.get("source")
+                text = f"{point} [{source}]" if source else point
+            else:
+                text = str(item)
+
+            if text:
+                formatted.append(text)
+
+        return ", ".join(formatted)
