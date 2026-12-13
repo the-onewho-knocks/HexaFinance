@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom'
+import { APP_NAME } from '../../lib/constants'
+import { BrandLogo } from './BrandLogo'
 
 export default function Footer() {
   return (
@@ -6,12 +8,7 @@ export default function Footer() {
       <div className="mx-auto max-w-4xl">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-10 gap-y-8">
           <div>
-            <div className="flex items-center gap-2 mb-3">
-              <div className="h-6 w-6 rounded-md bg-accent/20 flex items-center justify-center">
-                <span className="text-[10px] font-bold text-accent-light">HF</span>
-              </div>
-              <span className="text-sm font-semibold text-gray-200">HexaFinance</span>
-            </div>
+            <Link to="/" className="mb-3 inline-block"><BrandLogo /></Link>
             <p className="text-xs text-gray-600 leading-relaxed max-w-xs">
               A professional-grade financial platform with real-time market data, portfolio management,
               AI-powered research, and expense tracking.
@@ -59,7 +56,7 @@ export default function Footer() {
         </div>
         <div className="mt-8 pt-6 border-t border-white/5 text-center">
           <p className="text-[11px] text-gray-700">
-            &copy; {new Date().getFullYear()} HexaFinance. All rights reserved.
+            &copy; {new Date().getFullYear()} {APP_NAME}. All rights reserved.
           </p>
         </div>
       </div>

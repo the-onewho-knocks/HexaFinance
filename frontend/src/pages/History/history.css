@@ -1,0 +1,24 @@
+.history-workspace { max-width:1480px; margin:auto; font-variant-numeric:tabular-nums; }
+.history-heading,.history-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px; }
+.history-heading { padding:clamp(24px,4vw,58px) 0; }
+.history-heading h1 { font-size:clamp(38px,5vw,76px); letter-spacing:-.065em; font-weight:730; line-height:1.03; }
+.history-kicker { display:flex; gap:8px; align-items:center; color:var(--color-accent-light); text-transform:uppercase; font-size:11px; font-weight:750; letter-spacing:.12em; margin-bottom:10px; }
+.history-heading form { display:flex; align-items:center; gap:12px; width:min(100%,350px); padding:6px 8px 6px 16px; border:1px solid #343434; background:#101010; border-radius:28px; color:#b4becb; }
+.history-heading form:focus-within { border-color:var(--color-accent); }
+.history-heading input { flex:1; min-width:0; color:white; }
+.history-heading form button { display:grid; place-items:center; background:var(--accent-surface); color:var(--color-accent-light); width:34px; height:34px; border-radius:50%; }
+.history-symbols,.history-ranges { display:flex; flex-wrap:wrap; gap:4px; }
+.history-symbols { padding:10px 0; border-block:1px solid #282828; margin-bottom:20px; }
+.history-workspace button { cursor:pointer; }
+.history-symbols button,.history-ranges button { border-radius:20px; padding:6px 13px; font-size:13px; font-weight:650; color:#b2b9c4; }
+.history-workspace button[aria-pressed=true] { background:var(--accent-surface); color:var(--color-accent-light); }
+.history-workspace button:hover { background:color-mix(in srgb, var(--color-accent) 25%, #101010); }
+.history-panel { overflow:hidden; background:#0d0d0d; border:1px solid #303030; border-radius:16px; }
+.history-toolbar,.history-stats { padding:clamp(14px,2vw,26px); }
+.history-toolbar h2 { font-weight:700; font-size:20px; }
+.history-panel small,.history-stats dt,.history-message { color:#adb6c2; font-size:13px; font-weight:450; }
+.history-quote { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+.history-quote strong { font-size:clamp(29px,4vw,45px); letter-spacing:-.05em; }
+.history-stats { border-top:1px solid #282828; display:flex; flex-wrap:wrap; gap:12px 38px; }
+.history-stats dd { margin-top:4px; font-size:14px; }
+.history-message { padding:60px 24px; }

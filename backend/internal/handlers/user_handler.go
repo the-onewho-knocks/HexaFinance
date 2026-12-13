@@ -7,6 +7,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/render"
 	"github.com/google/uuid"
+	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/middleware"
 	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/services"
 )
 
@@ -265,4 +266,14 @@ func (h *UserHandler) DeductFakeBalance(w http.ResponseWriter, r *http.Request) 
 	json.NewEncoder(w).Encode(map[string]string{
 		"status": "balance deducted successfully",
 	})
+}
+
+func (h *UserHandler) GetCurrentUser(w http.ResponseWriter, r *http.Request) {
+	id := r.Context().Value(middleware.UserIDKey).(uuid.UUID)
+	user, err := h.userService.GetUserByID(r.Context(), id)
+	if err != nil {
+		http.Error(w, "user not found", http.StatusUnauthorized)
+		return
+	}
+	writeJSON(w, http.StatusOK, user)
 }

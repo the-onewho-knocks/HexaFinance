@@ -33,6 +33,7 @@ const authSlice = createSlice({
         created_at: new Date().toISOString(),
       }
       state.token = null
+      localStorage.removeItem('auth_token')
       state.isAuthenticated = true
       state.isLoading = false
       state.error = null

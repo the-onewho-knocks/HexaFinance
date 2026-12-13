@@ -43,6 +43,7 @@ class ResearchService:
                 .get("company_name", symbol)
             ),
             executive_summary=aggregated.get("executive_summary", ""),
+            analysis_model=aggregated.get("model"),
             investment_thesis=aggregated.get("investment_thesis", ""),
             recommendation=aggregated.get("recommendation", "HOLD"),
             confidence_score=aggregated.get("confidence_score", 0.0),
@@ -102,7 +103,7 @@ class ResearchService:
                         request.symbol.upper(),
                         request.user_id,
                         json.dumps(request.model_dump()),
-                        response.model_dump_json(),
+                        json.dumps(response.model_dump(mode="json")),
                         json.dumps(response.agent_outputs),
                         "completed",
                         datetime.now(timezone.utc),

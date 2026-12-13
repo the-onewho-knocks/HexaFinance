@@ -560,3 +560,25 @@ During task with name 'market_agent' and id 'a00ed485-3890-fb40-4b17-174a723ab0d
 
 2026-11-05 19:13:30.223 | INFO     | services.research_service:run_research:21 - Research started: 48eb171c-9a92-40f1-b3a6-a9ba61193568 for MSFT
 2026-11-05 19:13:44.006 | INFO     | rag.ingestion.embedding_pipeline:embed_and_index:56 - Indexed 1 chunks for MSFT in 'sec_filings'
+2026-12-11 11:49:33.420 | INFO     | services.research_service:run_research:21 - Research started: 3de83fd0-3a94-43df-bb2f-55b6cda8567f for MSFT
+2026-12-11 11:49:36.829 | WARNING  | agents.sec_agent:_llm_insights:103 - LLM SEC insights failed: LM Studio returned HTTP 400
+2026-12-11 11:49:36.838 | WARNING  | agents.aggregation_agent:run:26 - Research aggregation model unavailable: LM Studio returned HTTP 400
+2026-12-11 11:49:36.842 | WARNING  | services.research_service:_persist:116 - Failed to persist research run: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: FATAL:  role "hardik" does not exist
+
+2026-12-11 11:50:14.781 | INFO     | services.research_service:run_research:21 - Research started: 4e27800d-be75-4556-be0e-62b2fe15f807 for NVDA
+2026-12-11 11:51:01.273 | WARNING  | agents.sec_agent:_llm_insights:103 - LLM SEC insights failed: LM Studio completion failed
+2026-12-11 11:51:46.280 | WARNING  | agents.aggregation_agent:run:26 - Research aggregation model unavailable: LM Studio completion failed
+2026-12-11 11:51:46.294 | WARNING  | services.research_service:_persist:116 - Failed to persist research run: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: FATAL:  role "hardik" does not exist
+
+2026-12-11 11:52:21.595 | INFO     | services.research_service:run_research:21 - Research started: 003fa7f9-ad3a-429a-b559-9ec65f82b94f for AMD
+2026-12-11 11:53:10.434 | WARNING  | agents.sec_agent:_llm_insights:103 - LLM SEC insights failed: LM Studio completion failed
+2026-12-11 11:57:57.566 | INFO     | services.research_service:run_research:21 - Research started: ef7b3e70-5553-4920-bb1f-f2442e2adab5 for ANT
+2026-12-11 11:57:58.971 | WARNING  | tools.financial_tool:get_financials:98 - SEC financials unavailable for ANT: ValueError
+2026-12-11 11:59:18.321 | WARNING  | agents.aggregation_agent:run:26 - Research aggregation model unavailable: LM Studio completion failed
+2026-12-11 12:00:52.960 | INFO     | services.research_service:run_research:21 - Research started: 90ec0560-45d3-4649-bc83-589ee53165d8 for ANT
+2026-12-11 12:00:53.449 | WARNING  | tools.financial_tool:get_financials:98 - SEC financials unavailable for ANT: ValueError
+2026-12-11 12:01:47.192 | WARNING  | agents.aggregation_agent:run:26 - Research aggregation model unavailable: LM Studio completion failed
+2026-12-11 12:03:25.448 | INFO     | services.research_service:run_research:21 - Research started: e2e18e90-8e31-4a10-921e-a459d2cd6995 for ANT
+2026-12-11 12:03:25.997 | WARNING  | tools.financial_tool:get_financials:98 - SEC financials unavailable for ANT: ValueError
+2026-12-11 12:25:19.966 | INFO     | services.research_service:run_research:21 - Research started: 0b545807-c2fe-404c-94de-770f81972ad2 for AAPL
+2026-12-11 12:27:28.325 | INFO     | services.research_service:run_research:21 - Research started: e2280b4b-2634-4b0d-b1c2-fe4839d887c9 for NVDA

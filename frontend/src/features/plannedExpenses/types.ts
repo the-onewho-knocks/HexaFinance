@@ -5,6 +5,5 @@ export interface PlannedExpense {
   amount: number
   description: string
   target_date: string
-  is_recurring: boolean
   created_at: string
 }

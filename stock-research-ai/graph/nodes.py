@@ -6,10 +6,11 @@ from agents.market_agent import MarketAgent
 from agents.sec_agent import SECAgent
 from agents.memory_agent import MemoryAgent
 from agents.aggregation_agent import AggregationAgent
+from core.config import settings
 from core.constants import COLLECTION_SEC_FILINGS
 from graph.state import ResearchState
 from rag.index_manager import index_text
-from rag.retrieval.retriever import retrieve_context, retrieve_sources
+from rag.retrieval.retriever import retrieve_evidence
 
 _news = NewsAgent()
 _financial = FinancialAgent()
@@ -82,6 +83,9 @@ async def qdrant_node(state: ResearchState) -> dict:
         "qdrant_error": None,
     }
 
+    if not settings.gemini_api_key:
+        return result
+
     if not text_to_index.strip():
         result["qdrant_error"] = "No SEC text available to index"
         return result
@@ -97,12 +101,7 @@ async def qdrant_node(state: ResearchState) -> dict:
         logger.warning(f"Qdrant indexing failed for {symbol}: {exc}")
 
     try:
-        context = await retrieve_context(
-            f"SEC risk factors and management outlook for {symbol}",
-            symbol=symbol,
-            limit=5,
-        )
-        sources = await retrieve_sources(
+        context, sources = await retrieve_evidence(
             f"SEC risk factors and management outlook for {symbol}",
             symbol=symbol,
             limit=5,
@@ -141,7 +140,7 @@ async def aggregation_node(state: ResearchState) -> dict:
     output = await _aggregation.run(agent_outputs)
 
     sources: list[dict] = []
-    for key in ("news", "sec"):
+    for key in ("news", "financial", "sec"):
         agent_out = agent_outputs.get(key, {})
         srcs = agent_out.get("sources", [])
         if isinstance(srcs, list):

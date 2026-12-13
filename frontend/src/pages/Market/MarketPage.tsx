@@ -1,151 +1,75 @@
-import { useState, useMemo } from 'react'
-import { Search, TrendingUp, TrendingDown } from 'lucide-react'
-import { heatmapApi, type HeatmapItem } from '../../features/market/api/heatmapApi'
-import { Loader } from '../../components/ui/Loader'
-import { cn } from '../../lib/helpers'
-import { useQuery } from '../../hooks/useQuery'
-import { useDebounce } from '../../hooks/useDebounce'
-
-const SECTORS = ['All', 'Technology', 'Consumer Cyclical', 'Financial', 'Healthcare', 'Communication', 'Consumer Defensive', 'Energy', 'Industrials']
-
-function getIntensity(percent: number): number {
-  const v = Math.abs(percent)
-  if (v > 5) return 0.9
-  if (v > 3) return 0.7
-  if (v > 1.5) return 0.5
-  if (v > 0.5) return 0.3
-  return 0.15
-}
+import { useState } from 'react'
+import { useInfiniteQuery } from '@tanstack/react-query'
+import { Activity, Search } from 'lucide-react'
+import { getHeatmapBatch, type HeatmapItem } from '../../features/market/api/heatmapApi'
+import { Button } from '../../components/ui/Button'
+import { compact, percent, stocks } from '../Markets/marketSnapshot'
+import '../Markets/markets.css'
 
 export default function MarketPage() {
   const [search, setSearch] = useState('')
-  const [sector, setSector] = useState('All')
-  const debouncedSearch = useDebounce(search, 300)
-
-  const { data: items, loading } = useQuery<HeatmapItem[]>(
-    'heatmap',
-    () => heatmapApi.getHeatmap(),
-    { onError: () => {} },
-  )
-
-  const filtered = useMemo(() => {
-    if (!items) return []
-    return items.filter((item) => {
-      if (sector !== 'All' && item.sector !== sector) return false
-      if (debouncedSearch) {
-        const q = debouncedSearch.toLowerCase()
-        if (!item.symbol.toLowerCase().includes(q) && !item.name.toLowerCase().includes(q)) return false
-      }
-      return true
-    }).sort((a, b) => Math.abs(b.changePercent) - Math.abs(a.changePercent))
-  }, [items, sector, debouncedSearch])
-
-  const gainers = items?.filter((i) => i.changePercent > 0).length || 0
-  const losers = items?.filter((i) => i.changePercent < 0).length || 0
+  const { data, isPending, isError, isFetching, isFetchNextPageError, hasNextPage, fetchNextPage, refetch } = useInfiniteQuery({
+    queryKey: ['market-heatmap'],
+    initialPageParam: 1,
+    queryFn: ({ pageParam, signal }) => getHeatmapBatch(pageParam, signal),
+    getNextPageParam: (batch) => batch.nextPage,
+    staleTime: 60_000,
+  })
+  const query = search.trim().toLowerCase()
+  const liveItems = new Map<string, HeatmapItem>()
+  for (const batch of data?.pages ?? []) {
+    for (const item of batch.items) liveItems.set(item.symbol, item)
+  }
+  const usingSample = !liveItems.size && (isError || Boolean(data))
+  const loadedItems = usingSample ? stocks.map((stock) => ({
+    symbol: stock.symbol, name: stock.name, value: 0, change_pct: stock.change,
+  })) : [...liveItems.values()]
+  const sources = [...new Set([...liveItems.values()].flatMap((item) => item.source ? [item.source] : []))]
+  const items = loadedItems.filter((item) => `${item.name} ${item.symbol}`.toLowerCase().includes(query))
+  const marketCap = Math.max(1, ...items.map((item) => item.value))
 
   return (
-    <div className="space-y-5 animate-fadeIn">
-      <div className="flex items-center justify-between flex-wrap gap-3">
+    <div className="markets">
+      <div className="markets-heading">
         <div>
-          <h1 className="text-lg font-semibold text-gray-100">Market Heatmap</h1>
-          {!loading && items && (
-            <p className="mt-0.5 text-xs text-gray-500">
-              {items.length} stocks &middot;
-              <span className="ml-1 text-green-500">{gainers} gaining</span>
-              <span className="mx-1.5 text-gray-600">|</span>
-              <span className="text-red-500">{losers} declining</span>
-            </p>
-          )}
+          <div className="markets-kicker"><Activity size={15} /> U.S. markets</div>
+          <h1>Market heatmap</h1>
+          <p>{sources.length ? `Daily changes from ${sources.join(' and ')}. Quotes may be delayed.` : 'Compare daily price changes across U.S. stocks.'}</p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-600" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search symbols..."
-              className="w-44 rounded-md border border-white/10 bg-white/5 py-1.5 pl-8 pr-3 text-xs text-gray-200 placeholder-gray-600 focus:border-accent focus:ring-1 focus:ring-accent/30 focus:outline-none transition-all duration-200"
-            />
-          </div>
-          <select
-            value={sector}
-            onChange={(e) => setSector(e.target.value)}
-            className="rounded-md border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs text-gray-300 focus:border-accent focus:ring-1 focus:ring-accent/30 focus:outline-none transition-all duration-200"
-          >
-            {SECTORS.map((s) => (
-              <option key={s} value={s}>{s}</option>
-            ))}
-          </select>
-        </div>
+        <label className="market-search">
+          <Search size={17} />
+          <input type="search" aria-label="Filter loaded symbols" placeholder="Filter loaded symbols…" value={search} onChange={(event) => setSearch(event.target.value)} />
+        </label>
       </div>
-
-      {loading ? (
-        <Loader />
-      ) : filtered.length === 0 ? (
-        <p className="text-center text-sm text-gray-500">No matching stocks</p>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-1.5 auto-rows-min">
-          {filtered.map((item) => {
-            const isUp = item.changePercent >= 0
-            const intensity = getIntensity(item.changePercent)
-            const sizeClasses: Record<string, string> = {
-              sm: 'col-span-1 row-span-1 p-2',
-              md: 'col-span-1 row-span-1 p-3',
-              lg: 'col-span-2 row-span-1 p-4',
-              xl: 'col-span-2 row-span-2 p-5',
-            }
-            return (
-              <div
-                key={item.symbol}
-                className={cn(
-                  'group relative rounded-lg border transition-all duration-200 hover:z-10 hover:shadow-xl',
-                  isUp ? 'border-green-900/40' : 'border-red-900/40',
-                  sizeClasses[item.size || 'md'],
-                )}
-                style={{
-                  backgroundColor: isUp
-                    ? `rgba(34, 197, 94, ${intensity * 0.25})`
-                    : `rgba(239, 68, 68, ${intensity * 0.25})`,
-                }}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-gray-200">{item.symbol}</span>
-                  {isUp ? <TrendingUp className="h-3 w-3 text-green-500" /> : <TrendingDown className="h-3 w-3 text-red-500" />}
-                </div>
-                <div className="mt-1 text-xs text-gray-400 truncate">{item.name}</div>
-                <div className="mt-2 flex items-center justify-between">
-                  <span className="text-sm font-medium text-gray-100">${item.price.toFixed(2)}</span>
-                  <span className={cn('text-xs font-medium', isUp ? 'text-green-500' : 'text-red-500')}>
-                    {isUp ? '+' : ''}{item.changePercent.toFixed(2)}%
-                  </span>
-                </div>
-                <div className="pointer-events-none absolute -top-1 left-1/2 z-20 -translate-x-1/2 -translate-y-full rounded-md bg-border px-2.5 py-1.5 text-xs text-gray-200 opacity-0 shadow-lg transition-opacity group-hover:opacity-100 whitespace-nowrap">
-                  {item.name} &middot; ${item.price.toFixed(2)} &middot; {isUp ? '+' : ''}{item.changePercent.toFixed(2)}%
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      )}
-
-      {!loading && items && (
-        <div className="flex items-center gap-4 text-xs text-gray-500">
-          <span>Intensity:</span>
-          <div className="flex items-center gap-1">
-            <span className="text-green-600">Low</span>
-            <div className="flex gap-0.5">
-              {[0.15, 0.3, 0.5, 0.7, 0.9].map((v) => (
-                <div key={v} className="h-3 w-4 rounded" style={{ backgroundColor: `rgba(34, 197, 94, ${v * 0.25})` }} />
-              ))}
-            </div>
-            <span className="text-green-400">High</span>
-          </div>
-          <span className="mx-1 text-gray-700">|</span>
-          <span className="text-green-500">&uarr; {gainers}</span>
-          <span className="text-red-500">&darr; {losers}</span>
-        </div>
-      )}
+      {usingSample && <div className="market-card mb-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm" role="status">
+        <p>Market data is unavailable. Showing illustrative sample data.</p>
+        <button type="button" className="market-text-link" disabled={isFetching} onClick={() => void refetch()}>{isFetching ? 'Retrying…' : 'Retry live data'}</button>
+      </div>}
+      {isPending ? <div className="market-card market-empty" role="status">Loading market data…</div> : <>
+        <p className="mb-3 text-sm text-slate-400" role="status">
+          {query ? `${items.length} of ` : ''}{loadedItems.length} {usingSample ? 'sample ' : ''}{loadedItems.length === 1 ? 'symbol' : 'symbols'}
+        </p>
+        {items.length > 0 ? <div className="market-heatmap">
+          {[...items].sort((a, b) => b.value - a.value).map((item) => (
+            <article key={item.symbol} className="market-card" style={{
+              gridColumn: item.value / marketCap >= .35 ? 'span 2' : undefined,
+              backgroundColor: item.change_pct === 0 ? undefined : item.change_pct > 0
+                ? `rgb(28 142 105 / ${Math.min(.45, .12 + Math.abs(item.change_pct) / 20)})`
+                : `rgb(158 63 77 / ${Math.min(.45, .12 + Math.abs(item.change_pct) / 20)})`,
+            }}>
+              <div><strong>{item.symbol}</strong><span className={item.change_pct > 0 ? 'market-up' : item.change_pct < 0 ? 'market-down' : 'market-muted'}>{percent.format(item.change_pct / 100)}</span></div>
+              <p>{item.name}</p>
+              {item.value > 0 && <small>Market cap ${compact.format(item.value)}</small>}
+            </article>
+          ))}
+        </div> : <p className="market-card market-empty">{query ? 'No loaded symbols match this filter.' : 'No quotes available.'}</p>}
+        {hasNextPage && <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+          {isFetchNextPageError && <p className="text-sm text-rose-300" role="alert">Could not load more symbols.</p>}
+          <Button type="button" variant="secondary" disabled={isFetching} onClick={() => void fetchNextPage()}>
+            {isFetching ? 'Loading symbols…' : isFetchNextPageError ? 'Retry loading symbols' : 'Load more symbols'}
+          </Button>
+        </div>}
+      </>}
     </div>
   )
 }

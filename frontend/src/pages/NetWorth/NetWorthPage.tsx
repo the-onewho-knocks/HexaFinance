@@ -1,60 +1,47 @@
-import { useState, useEffect } from 'react'
-import { useSelector } from 'react-redux'
+import { useMutation } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import type { RootState } from '../../app/store'
+import { useAuth } from '../../features/auth/hooks/useAuth'
 import { networthApi } from '../../features/networth/api/networthApi'
-import { NetWorthSummary } from '../../features/networth/components/NetWorthSummary'
 import { NetWorthChart } from '../../features/networth/components/NetWorthChart'
 import { NetWorthHistoryTable } from '../../features/networth/components/NetWorthHistory'
 import { BreakdownCard } from '../../features/networth/components/BreakdownCard'
+import { RecalculateButton } from '../../features/networth/components/RecalculateButton'
+import { useQuery } from '../../hooks/useQuery'
 import { Loader } from '../../components/ui/Loader'
 import { Card } from '../../components/ui/Card'
 
-export default function NetWorthPage() {
-  const user = useSelector((s: RootState) => s.auth.user)
-  const [latest, setLatest] = useState<number>(0)
-  const [history, setHistory] = useState<any[]>([])
-  const [breakdown, setBreakdown] = useState<any | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const userId = user?.id || 'demo'
-
-  const load = async () => {
-    setLoading(true); setError('')
-    try {
-      const [l, h, b] = await Promise.all([
-        networthApi.getLatest(userId),
-        networthApi.getHistory(userId),
-        networthApi.getBreakdown(userId),
-      ])
-      setLatest(l.networth)
-      setHistory(h)
-      setBreakdown(b)
-    } catch { setError('Failed to load net worth'); toast.error('Failed to load net worth') }
-    finally { setLoading(false) }
+export default function NetWorthPage({ canRecalculate, onRecalculate }: { canRecalculate: boolean; onRecalculate: () => void }) {
+  const { user } = useAuth()
+  const { data, error, loading, refetch } = useQuery(`networth-${user?.id}`, async () => {
+    const [history, breakdown] = await Promise.all([networthApi.getHistory(user!.id), networthApi.getBreakdown(user!.id)])
+    return { history, breakdown }
+  }, { enabled: Boolean(user) })
+  const recalculation = useMutation({
+    mutationFn: () => networthApi.recalculate(user!.id),
+    onSuccess: () => { void refetch(); onRecalculate() },
+    onError: () => toast.error('Could not recalculate net worth'),
+  })
+  const dailyHistory = new Map<string, { date: string; value: number }>()
+  for (const row of data?.history ?? []) {
+    const date = row.date.slice(0, 10)
+    if (!dailyHistory.has(date)) dailyHistory.set(date, { ...row, date })
   }
 
-  useEffect(() => { load() }, [userId])
-
-  if (loading) return <Loader />
-  if (error) return <Card variant="glass" className="border-red-500/50"><p className="text-sm text-red-400">{error}</p></Card>
-
-  return (
-    <div className="space-y-6 animate-fadeIn">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold text-gray-100">Net Worth</h1>
-      </div>
-      <NetWorthSummary latest={latest} />
-      {history.length > 0 && <NetWorthChart history={history} />}
-      {breakdown && <BreakdownCard breakdown={breakdown} />}
+  return <div className="mx-auto max-w-6xl space-y-5">
+    <header className="flex flex-wrap items-center justify-between gap-3">
+      <h2 className="text-lg font-semibold tracking-tight">Net worth details</h2>
+      {user && <RecalculateButton disabled={!canRecalculate} loading={recalculation.isPending} onClick={() => recalculation.mutate()} />}
+    </header>
+    {loading ? <Loader /> : error ? <p className="text-sm text-rose-300" role="alert">Could not load net worth.</p> : <>
+      {data?.breakdown && <div className="space-y-2">
+        <p className="text-sm text-slate-400">Last saved breakdown</p>
+        <BreakdownCard breakdown={data.breakdown} />
+      </div>}
+      {dailyHistory.size > 1 && <NetWorthChart history={[...dailyHistory.values()].reverse()} />}
       <Card>
-        <h3 className="mb-3 text-sm font-medium text-gray-300">History</h3>
-        {history.length === 0 ? (
-          <p className="text-sm text-gray-500">No history data available.</p>
-        ) : (
-          <NetWorthHistoryTable history={history} />
-        )}
+        <h2 className="mb-3 text-sm font-medium text-gray-300">History</h2>
+        {data?.history.length ? <NetWorthHistoryTable history={data.history} /> : <p className="text-sm text-slate-400">Calculate net worth to create your first snapshot.</p>}
       </Card>
-    </div>
-  )
+    </>}
+  </div>
 }

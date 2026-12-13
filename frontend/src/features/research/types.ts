@@ -26,6 +26,7 @@ export interface ResearchResponse {
   company_name: string
 
   executive_summary: string
+  analysis_model?: string | null
   investment_thesis: string
 
   recommendation: 'BUY' | 'SELL' | 'HOLD'

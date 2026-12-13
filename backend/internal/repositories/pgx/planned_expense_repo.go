@@ -33,8 +33,8 @@ func (r *PlannedExpenseRepositoryPgx) CreatePlan(plan *models.PlannedExpense) er
 
 func (r *PlannedExpenseRepositoryPgx) GetPlansByUser(userID uuid.UUID) ([]models.PlannedExpense, error) {
 	query := `
-		select id , user_id , title , amount , note , date
-		from planned_expenses where user_id = $1
+		select id, user_id, title, amount, note, date, created_at, updated_at
+		from planned_expenses where user_id = $1 order by date
 	`
 	rows, err := r.DB.Query(context.Background(), query, userID)
 	if err != nil {
@@ -45,13 +45,13 @@ func (r *PlannedExpenseRepositoryPgx) GetPlansByUser(userID uuid.UUID) ([]models
 	var res []models.PlannedExpense
 	for rows.Next() {
 		var p models.PlannedExpense
-		err := rows.Scan(&p.ID, &p.UserID, &p.Title, &p.Amount, &p.Note, &p.Date)
+		err := rows.Scan(&p.ID, &p.UserID, &p.Title, &p.Amount, &p.Note, &p.Date, &p.CreatedAt, &p.UpdatedAt)
 		if err != nil {
 			return nil, err
 		}
 		res = append(res, p)
 	}
-	return res, nil
+	return res, rows.Err()
 }
 func (r *PlannedExpenseRepositoryPgx) DeletePlan(
 	userID uuid.UUID,

@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -72,33 +73,15 @@ func main() {
 		expenseService,
 	)
 
-	transactionService := services.NewTransactionService(
-		userRepo,
-		portfolioRepo,
-		transactionRepo,
-		stockCache,
-		networthService,
-	)
-
-	marketService := services.NewMarketService(
-		cfg.RapidAPIKey,
-		marketCache,
-		stockCache,
-	)
+	marketService := services.NewMarketService(cfg.RapidAPIKey, marketCache, stockCache)
+	transactionService := services.NewTransactionService(transactionRepo, marketService, networthService)
 
 	heatmapService := services.NewHeatmapService(
 		rapidApiClient,
 		heatmapCache,
 	)
 
-	dashboardCache := cache.NewDashboardCache()
-
-	dashboardService := services.NewDashboardService(
-		networthService,
-		portfolioService,
-		expenseService,
-		dashboardCache,
-	)
+	dashboardService := services.NewDashboardService(networthService, expenseService)
 
 	historyCache := cache.NewHistoryCache()
 	historyService := services.NewHistoryService(*rapidApiClient, historyCache)
@@ -120,6 +103,7 @@ func main() {
 		Portfolio:      handler.NewPortfolioHandler(portfolioService),
 		Transaction:    handler.NewTransactionHandler(transactionService),
 		Expense:        handler.NewExpenseHandler(expenseService),
+		PriceAlert:     handler.NewPriceAlertHandler(pgx.NewPriceAlertRepository(dbPool), marketService),
 		PlannedExpense: handler.NewPlannedExpenseHandler(plannedExpenseService),
 		Networth:       handler.NewNetworthHandler(networthService),
 		Market:         handler.NewMarketHandler(marketService),
@@ -137,7 +121,6 @@ func main() {
 	r.Use(middleware.RealIP)
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
-	r.Use(middleware.Timeout(60 * time.Second))
 
 	r.Use(cors.Handler(cors.Options{
 		AllowedOrigins: []string{
@@ -160,7 +143,7 @@ func main() {
 	r.Mount("/", routes.RegisterRoutes(h))
 
 	srv := &http.Server{
-		Addr:    ":" + cfg.AppPort,
+		Addr:    net.JoinHostPort(cfg.AppHost, cfg.AppPort),
 		Handler: r,
 	}
 

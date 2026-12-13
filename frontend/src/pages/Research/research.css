@@ -1,0 +1,24 @@
+.research-workspace { max-width:1480px; margin:auto; }
+.research-heading { display:flex; justify-content:space-between; align-items:center; gap:24px; padding:clamp(24px,4vw,58px) 0; }
+.research-heading h1 { font-size:clamp(38px,5vw,76px); letter-spacing:-.065em; font-weight:730; line-height:1.03; }
+.research-heading p { display:flex; align-items:center; gap:8px; color:var(--color-accent-light); text-transform:uppercase; letter-spacing:.12em; font-size:11px; font-weight:750; margin-bottom:10px; }
+.research-heading form { display:flex; align-items:center; gap:10px; padding:6px 7px 6px 15px; width:min(100%,365px); border:1px solid #343434; border-radius:30px; background:#101010; color:#b7c0cf; }
+.research-heading input { flex:1; min-width:0; color:white; }
+.research-heading form:focus-within { border-color:var(--color-accent); }
+.research-heading button { background:var(--accent-surface); color:var(--color-accent-light); padding:7px 14px; border-radius:22px; font-weight:650; font-size:14px; }
+.research-workspace button:disabled { opacity:.6; }
+.research-workspace button:not(:disabled) { cursor:pointer; }
+.research-report { overflow-wrap:anywhere; }
+.research-report-head { background:#101010; border:1px solid #303030; border-radius:16px; padding:clamp(16px,3vw,30px); }
+.research-jumps { display:flex; flex-wrap:wrap; gap:8px 24px; padding:0 2px 12px; border-bottom:1px solid #292929; font-size:14px; font-weight:600; }
+.research-jumps a:hover { color:var(--color-accent-light); }
+.research-status,.research-error { color:#b4bfcd; margin:20px 0; font-size:14px; }
+.research-error { color:#ffabb6; }
+@media(max-width:760px) {
+  .research-heading { align-items:stretch; flex-direction:column; }
+  .research-heading form { width:100%; }
+}
+
+.research-archive { display:flex; align-items:center; flex-wrap:wrap; gap:12px; border-block:1px solid #292929; padding:12px 0; margin-bottom:18px; color:#bac3cf; font-size:14px; }
+.research-archive select { color:#e8dce7; border:1px solid #343434; border-radius:8px; padding:7px 10px; background:#101010; }
+.research-empty { border-block:1px solid #292929; padding:24px 0; }

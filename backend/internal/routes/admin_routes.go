@@ -3,6 +3,7 @@ package routes
 import (
 	"github.com/go-chi/chi/v5"
 	handler "github.com/the-onewho-knocks/finance-Simulation/backend/internal/handlers"
+	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/middleware"
 )
 
 func RegisterAdminRoutes(
@@ -10,6 +11,7 @@ func RegisterAdminRoutes(
 	adminHandler *handler.AdminHandler,
 ) {
 	r.Route("/admin", func(r chi.Router) {
+		r.Use(middleware.Auth, middleware.Admin)
 
 		// users
 		r.Get("/users", adminHandler.GetAllUsers)

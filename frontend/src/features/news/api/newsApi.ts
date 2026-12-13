@@ -1,32 +1,31 @@
-import axios from 'axios'
+import api from '../../../services/axios'
 
-const FINNHUB_BASE = 'https://finnhub.io/api/v1'
-const FINNHUB_KEY = import.meta.env.VITE_FINNHUB_API_KEY || 'd8lbm01r01qtamgttvjgd8lbm01r01qtamgttvk0'
+interface NewsArticle {
+  title: string
+  link: string
+  publisher: string
+  image?: string
+  summary: string
+  pubDate: string
+}
 
-export interface FinnhubNewsItem {
-  category: string
-  datetime: number
+export interface MarketNewsItem {
+  datetime: number | null
   headline: string
   id: number
-  image: string
-  related: string
   source: string
+  image?: string
   summary: string
   url: string
 }
 
 export const newsApi = {
-  getMarketNews: async (category: string = 'general'): Promise<FinnhubNewsItem[]> => {
-    const { data } = await axios.get(`${FINNHUB_BASE}/news`, {
-      params: { category, token: FINNHUB_KEY },
+  getMarketNews: async (symbol = 'SPY'): Promise<MarketNewsItem[]> => {
+    const { data } = await api.get<{ data?: NewsArticle[] }>(`/market/news/${encodeURIComponent(symbol)}`, { timeout: 17_000 })
+    return (data?.data ?? []).flatMap((item, id) => {
+      if (!item.title || typeof item.link !== 'string' || !/^https?:\/\//i.test(item.link)) return []
+      const datetime = Date.parse(item.pubDate) / 1000
+      return [{ image: item.image?.startsWith('https://') ? item.image : undefined, datetime: Number.isFinite(datetime) ? datetime : null, headline: item.title, id, source: item.publisher, summary: item.summary, url: item.link }]
     })
-    return data
-  },
-
-  getCompanyNews: async (symbol: string, from: string, to: string): Promise<FinnhubNewsItem[]> => {
-    const { data } = await axios.get(`${FINNHUB_BASE}/company-news`, {
-      params: { symbol, from, to, token: FINNHUB_KEY },
-    })
-    return data
   },
 }

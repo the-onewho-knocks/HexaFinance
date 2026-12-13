@@ -405,41 +405,70 @@ Success Response (200)
 }
 ```
 
-## Getting Started
+## Getting started
 
-### Prerequisites
-1) Go 1.21+
-2) Python 3.11+
-3) PostgreSQL
-4) Redis
-5) Qdrant (for the AI research service's vector store)
-6) Git
+The public dashboard starts in **Sample data** mode and runs without backend services. Select **Provider quotes** for prices from the Go API. With the API running, Nasdaq provides a fallback for U.S. quotes, the heatmap, and daily stock history. News falls back to Google News RSS, with CNBC available for broad U.S. market headlines. The provider chart graphs quotes collected during your visit. The longer sample chart ranges use illustrative data.
 
-### Clone the Repository
-```
-git clone https://github.com/the-onewho-knocks/HexaFinance.git
-cd HexaFinance
+### Frontend
+
+Use Node.js 22.12+ and run these commands from the repository root.
+
+```bash
+npm ci --prefix frontend
+npm run dev --prefix frontend
 ```
 
-### Run the Core Backend (Go)
-```
+Open [HexaFinance on localhost](http://localhost:5173). The frontend expects the Go API at `http://localhost:8081`. Override this with `VITE_API_URL` in `frontend/.env.local` if needed.
+
+### Go API
+
+Use the Go version declared in `go.mod`, PostgreSQL, and Redis. Copy `backend/.env.example` to `backend/.env` and configure `DATABASE_URL`, `JWT_SECRET`, the Redis connection, and your market provider credentials. Set both `GOOGLE_CLIENT_ID` on the backend and `VITE_GOOGLE_CLIENT_ID` on the frontend to enable Google sign-in.
+
+Create new PostgreSQL databases with UTF-8 encoding. For a new core database, apply the three SQL files in order using its connection URL. For an existing core database, apply any outstanding migrations in order. A database already using password sign-in needs `002_price_alerts.sql`.
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/migrations/000_core.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/migrations/001_password_auth.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/migrations/002_price_alerts.sql
 cd backend
-go mod tidy
-go run cmd/main.go
+go run ./cmd
 ```
-Set the following environment variables (`backend/cmd/.env`):
-`APP_PORT`, `DATABASE_URL`, `GOOGLE_CLIENT_ID`, `JWT_SECRET`, `REDIS_HOST`, `REDIS_PASSWORD`, `REDIS_DB`, `RAPIDAPI_KEY`, `RAPIDAPI_HOST`, `INDIAN_RAPIDAPI_KEY`, `INDIAN_RAPIDAPI_HOST`, `STOCK_RESEARCH_AI_URL`
 
-### Run the AI Research Service (Python)
-```
+The authentication update expires existing sessions. Accounts that the old password flow created have no password hash. Those users need a verified Google sign-in where supported, or an account recovery path before they can use password login.
+
+Price alerts are checked every minute while a signed-in HexaFinance tab is visible. Alerts trigger once and keep their trigger price in the account history.
+
+Paper trading supports whole-share market orders. Fills are recorded only after cash, holdings, and trade history commit together.
+
+### Research service with LM Studio
+
+Use Python 3.11 or later. Start LM Studio’s local server and load a chat model. The model identifier comes from `GET http://127.0.0.1:1234/v1/models` or the Developer tab. [LM Studio server documentation](https://lmstudio.ai/docs/developer/core/server)
+
+Copy `stock-research-ai/.env.example` to `stock-research-ai/.env`. Set `LMSTUDIO_CHAT_MODEL` to the identifier above. If your server requires authentication, use **Developer → Server Settings → API Tokens** in LM Studio to create an inference token. Set it as `LMSTUDIO_API_KEY` in the research service environment and restart that service. [LM Studio authentication documentation](https://lmstudio.ai/docs/developer/core/authentication) Use `LMSTUDIO_BASE_URL` as seen from the Python process, including the `/v1` suffix.
+
+```bash
 cd stock-research-ai
+python -m venv .venv
+. .venv/bin/activate
 pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
+uvicorn main:app --host 127.0.0.1 --port 8000
 ```
-Set the following environment variables (`stock-research-ai/.env`):
-`GEMINI_API_KEY`, `GROQ_API_KEY`, `FINNHUB_API_KEY`, `FMP_API_KEY`, `POLYGON_API_KEY`, `SEC_API_KEY`, `XTRACE_API_KEY`, `XTRACE_ORG_ID`, `QDRANT_URL`, `QDRANT_API_KEY`, `DATABASE_URL`, `REDIS_URL`
 
-> Both services connect independently to PostgreSQL and Redis; point `STOCK_RESEARCH_AI_URL` (Go side) at wherever the FastAPI service is running so `/research` requests proxy correctly. Note: neither `GEMINI_API_KEY` nor `GROQ_API_KEY` is strictly required to run research requests — omit both and the SEC and Aggregation agents automatically switch to their deterministic fallback logic.
+When configured, LM Studio handles SEC summaries and report synthesis. If the local model is unavailable or returns unusable output, research uses the built-in rule-based analysis. Without a local model configured, chat uses Groq or Gemini if their keys are available. Gemini still handles vector embeddings when its key is configured. Without that key, filings and market sources can still inform reports and semantic retrieval is unavailable.
+
+Stock research uses the Go market feed as a fallback for headlines and prices. Set `HEXAFINANCE_MARKET_API_URL` if Python reaches the Go API at an address other than `http://127.0.0.1:8081`. For financial statements, research falls back to SEC annual USD filings. Valuation ratios remain empty when a source does not provide them. Set `STOCK_RESEARCH_AI_URL` on the Go backend to route `/research` to the FastAPI service.
+
+### Checks
+
+```bash
+npm run lint --prefix frontend
+npm run build --prefix frontend
+go test ./backend/...
+cd stock-research-ai
+PYTHONPATH=. pytest -q
+```
+
+Set `HEXAFINANCE_TEST_DATABASE_URL` to a disposable PostgreSQL database to run the Go integration test for account creation, password verification, and trade rollback.
 
 ## Author
 **Hardik Borse** | [LinkedIn](https://www.linkedin.com/in/hardik-borse-aa7729324/) | [Email](mailto:borsehardik@gmail.com)

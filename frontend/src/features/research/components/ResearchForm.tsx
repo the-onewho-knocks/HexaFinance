@@ -10,7 +10,7 @@ interface ResearchFormProps {
 export function ResearchForm({ onSubmit, loading }: ResearchFormProps) {
   const [symbol, setSymbol] = useState('')
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (symbol.trim()) onSubmit(symbol.trim().toUpperCase())
   }

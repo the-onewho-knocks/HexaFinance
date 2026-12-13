@@ -10,6 +10,7 @@ import (
 
 type Config struct {
 	DatabaseURL string
+	AppHost     string
 	AppPort     string
 
 	RedisHost     string
@@ -27,6 +28,7 @@ func LoadConfig() *Config {
 
 	cfg := &Config{
 		DatabaseURL: getEnv("DATABASE_URL", ""),
+		AppHost:     getEnv("APP_HOST", ""),
 		AppPort:     getEnv("APP_PORT", "8081"),
 	}
 

@@ -1,113 +1,59 @@
-import { useState, useEffect } from 'react'
-import axios from 'axios'
-import { Card } from '../../components/ui/Card'
-import { Input } from '../../components/ui/Input'
-import { Button } from '../../components/ui/Button'
+import { useState } from 'react'
+import { FlaskConical, Search } from 'lucide-react'
 import { ResearchReport, ResearchReportSkeleton } from '../../features/research/components/ResearchReport'
+import { ResearchCompanyLogo } from '../../features/research/components/ResearchCompanyLogo'
 import { useResearch } from '../../features/research/hooks/useResearch'
-
-const FINNHUB_BASE = 'https://finnhub.io/api/v1'
-const FINNHUB_KEY = import.meta.env.VITE_FINNHUB_API_KEY || 'd8lbm01r01qtamgttvjgd8lbm01r01qtamgttvk0'
-const DEFAULT_SYMBOL = 'AAPL'
+import { useAuth } from '../../features/auth/hooks/useAuth'
+import { Loader } from '../../components/ui/Loader'
+import './research.css'
 
 export default function ResearchPage() {
-  const { run, loading, result, error } = useResearch()
-  const [inputSymbol, setInputSymbol] = useState('')
-  const [defaultInfo, setDefaultInfo] = useState<any | null>(null)
+  const {token,user} = useAuth()
+  if (token && !user) return <Loader />
+  const owner = token && user ? user.id : 'guest'
+  return <ResearchWorkspace key={owner} owner={owner} />
+}
 
-  useEffect(() => {
-    axios.get(`${FINNHUB_BASE}/stock/profile2`, {
-      params: { symbol: DEFAULT_SYMBOL, token: FINNHUB_KEY },
-    }).then(({ data }) => setDefaultInfo(data)).catch(() => {})
-  }, [])
+function ResearchWorkspace({owner}: {owner: string}) {
+  const { run, loading, result, error, reports, setSelected } = useResearch(owner)
+  const [inputSymbol, setInputSymbol] = useState(result?.symbol ?? '')
+  const symbol = inputSymbol.trim().toUpperCase()
+  const valid = /^[A-Z0-9][A-Z0-9.-]{0,14}$/.test(symbol)
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (inputSymbol.trim()) run(inputSymbol.trim().toUpperCase())
+  function research(ticker: string) {
+    setInputSymbol(ticker)
+    void run(ticker)
   }
 
-  return (
-    <div className="space-y-6 animate-fadeIn">
-      <div>
-        <h1 className="text-lg font-semibold text-gray-100">AI Stock Research</h1>
-        <p className="text-sm text-gray-500">Deep-dive research powered by multi-agent AI</p>
-      </div>
-
-      <Card className="glass">
-        <form onSubmit={handleSubmit} className="flex items-end gap-3">
-          <div className="flex-1">
-            <Input
-              label="Stock Symbol"
-              placeholder="e.g. AAPL, TSLA, MSFT"
-              value={inputSymbol}
-              onChange={(e) => setInputSymbol(e.target.value)}
-            />
-          </div>
-          <Button type="submit" disabled={loading || !inputSymbol.trim()}>
-            {loading ? 'Researching...' : 'Research'}
-          </Button>
-        </form>
-      </Card>
-
-      {!result && !loading && !error && defaultInfo && (
-        <div className="space-y-4">
-          <div className="glass-card p-6">
-            <div className="flex items-start gap-5">
-              {defaultInfo.logo ? (
-                <img src={defaultInfo.logo} alt={defaultInfo.name} className="h-16 w-16 rounded-xl bg-white/5 object-contain p-2" />
-              ) : (
-                <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-white/5 text-lg font-bold text-gray-500">
-                  {DEFAULT_SYMBOL}
-                </div>
-              )}
-              <div className="flex-1">
-                <h2 className="text-2xl font-bold text-gray-100">{defaultInfo.name}</h2>
-                <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
-                  <span className="rounded-md bg-accent/10 px-2.5 py-0.5 text-accent-light font-medium">{DEFAULT_SYMBOL}</span>
-                  <span className="text-gray-500">{defaultInfo.exchange}</span>
-                  <span className="text-gray-500">&middot;</span>
-                  <span className="text-gray-500">{defaultInfo.finnhubIndustry || 'Technology'}</span>
-                </div>
-                <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  <div>
-                    <p className="text-xs text-gray-600">Market Cap</p>
-                    <p className="text-sm font-semibold text-gray-200">
-                      {defaultInfo.marketCapitalization ? `$${(defaultInfo.marketCapitalization / 1e9).toFixed(1)}B` : '\u2014'}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-600">IPO Date</p>
-                    <p className="text-sm font-semibold text-gray-200">{defaultInfo.ipo || '\u2014'}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-600">Shares Outstanding</p>
-                    <p className="text-sm font-semibold text-gray-200">
-                      {defaultInfo.shareOutstanding ? `${(defaultInfo.shareOutstanding / 1e9).toFixed(2)}B` : '\u2014'}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-600">Country</p>
-                    <p className="text-sm font-semibold text-gray-200">{defaultInfo.country || 'US'}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="glass-card p-6 text-center">
-            <p className="text-sm text-gray-500">
-              Enter any stock symbol (e.g., <span className="text-accent-light">TSLA</span>, <span className="text-accent-light">MSFT</span>, <span className="text-accent-light">NVDA</span>) above and click <span className="text-accent-light">Research</span> for a comprehensive AI-powered analysis.
-            </p>
-          </div>
+  return <div className="research-workspace">
+    <header className="research-heading">
+      <div><p><FlaskConical size={15} /> Equity analysis</p><h1>Stock research</h1></div>
+      <form role="search" onSubmit={event => { event.preventDefault(); if (valid && !loading) research(symbol) }}>
+        <Search size={17} aria-hidden="true" />
+        <input aria-label="Stock symbol" placeholder="Enter a stock symbol" value={inputSymbol} disabled={loading} onChange={event => setInputSymbol(event.target.value)} />
+        <button type="submit" disabled={loading || !valid}>Research</button>
+      </form>
+    </header>
+    {reports.length > 0 && <label className="research-archive">Saved reports
+      <select disabled={loading} value={result?.symbol} onChange={event => { setSelected(event.target.value); setInputSymbol(event.target.value) }}>
+        {reports.map(report => <option key={report.symbol} value={report.symbol}>{report.symbol} · {new Date(report.created_at).toLocaleDateString()}</option>)}
+      </select>
+    </label>}
+    {loading && <div className="research-status flex items-center gap-3">
+      <ResearchCompanyLogo key={symbol} symbol={symbol} />
+      <p role="status">Preparing the {symbol} research report…</p>
+    </div>}
+    {error && !loading && <div className="research-error">
+      <p role="alert">{error.symbol} · {error.message}</p>
+      <button type="button" className="market-filter mt-3" onClick={() => research(error.symbol)}>Retry {error.symbol}</button>
+    </div>}
+    {loading ? <div aria-hidden="true"><ResearchReportSkeleton /></div>
+      : result ? <ResearchReport result={result} /> : !error && <section className="research-empty" aria-labelledby="research-empty-title">
+        <h2 id="research-empty-title" className="text-lg font-semibold">Research a stock</h2>
+        <p className="mt-2 text-sm text-slate-400">Search by ticker or choose a symbol below. Your last five reports are saved here.</p>
+        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Example stock symbols">
+          {['AAPL', 'MSFT', 'NVDA'].map(ticker => <button type="button" key={ticker} className="market-filter" onClick={() => research(ticker)}>{ticker}</button>)}
         </div>
-      )}
-
-      {loading && <ResearchReportSkeleton />}
-      {error && !loading && (
-        <Card className="border-red-500/50 glass">
-          <p className="text-sm text-red-400">{error}</p>
-        </Card>
-      )}
-      {result && !loading && <ResearchReport result={result} />}
-    </div>
-  )
+      </section>}
+  </div>
 }

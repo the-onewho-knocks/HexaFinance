@@ -35,21 +35,22 @@ func (s *UserService) CreateUser(
 	avatarUrl string,
 	googleID string,
 ) (*models.User, error) {
+	return s.createUser(ctx, email, fullName, avatarUrl, googleID, "")
+}
 
-	//checking is user already exists
-	// existing, err := s.userRepo.GetUserByGoogleID(googleID)
-	// if err == nil && existing != nil {
-	// 	return existing, nil
-	// }
-
+func (s *UserService) createUser(
+	ctx context.Context,
+	email, fullName, avatarURL, googleID, passwordHash string,
+) (*models.User, error) {
 	now := time.Now().UTC()
 
 	user := &models.User{
-		ID:        uuid.New(),
-		Email:     email,
-		FullName:  fullName,
-		AvatarURL: avatarUrl,
-		//	GoogleID:     googleID,
+		ID:           uuid.New(),
+		Email:        email,
+		FullName:     fullName,
+		AvatarURL:    avatarURL,
+		GoogleID:     googleID,
+		PasswordHash: passwordHash,
 		Fake_Balance: InitialFakeBalance,
 		IsAdmin:      false,
 		CreatedAt:    now,

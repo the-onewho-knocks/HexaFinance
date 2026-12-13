@@ -1,45 +1,40 @@
-import { useState, useEffect } from 'react'
-import { useSelector } from 'react-redux'
+import { useState } from 'react'
 import { toast } from 'sonner'
-import type { RootState } from '../../app/store'
+import { useAuth } from '../../features/auth/hooks/useAuth'
 import { plannedExpenseApi } from '../../features/plannedExpenses/api/plannedExpenseApi'
+import { useMutation } from '@tanstack/react-query'
+import { DeletePlanDialog } from '../../features/plannedExpenses/components/DeletePlanDialog'
+import { AddPlanModal } from '../../features/plannedExpenses/components/AddPlanModal'
 import { PlannedExpenseTable } from '../../features/plannedExpenses/components/PlannedExpenseTable'
+import { useQuery } from '../../hooks/useQuery'
+import { Button } from '../../components/ui/Button'
 import { Loader } from '../../components/ui/Loader'
 import { Card } from '../../components/ui/Card'
 
 export default function PlannedExpensesPage() {
-  const user = useSelector((s: RootState) => s.auth.user)
-  const [plans, setPlans] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const userId = user?.id || 'demo'
-
-  const load = async () => {
-    setLoading(true); setError('')
-    try {
-      const data = await plannedExpenseApi.list(userId)
-      setPlans(data)
-    } catch { setError('Failed to load planned expenses'); toast.error('Failed to load plans') }
-    finally { setLoading(false) }
-  }
-
-  useEffect(() => { load() }, [userId])
-
-  if (loading) return <Loader />
-  if (error) return <Card variant="glass" className="border-red-500/50"><p className="text-sm text-red-400">{error}</p></Card>
-
-  return (
-    <div className="space-y-6 animate-fadeIn">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold text-gray-100">Planned Expenses</h1>
-      </div>
-      {plans.length === 0 ? (
-        <p className="text-sm text-gray-500">No planned expenses yet.</p>
-      ) : (
-        <Card>
-          <PlannedExpenseTable plans={plans} onDelete={(_id) => {}} />
-        </Card>
-      )}
-    </div>
-  )
+  const { user } = useAuth()
+  const [adding, setAdding] = useState(false)
+  const [pendingDelete, setPendingDelete] = useState<string | null>(null)
+  const { data, error, loading, refetch } = useQuery(`plans-${user?.id}`, () => plannedExpenseApi.list(user!.id), { enabled: Boolean(user) })
+  const deletePlan = useMutation({
+    mutationFn: (id: string) => plannedExpenseApi.remove(user!.id, id),
+    onSuccess: () => { setPendingDelete(null); void refetch() },
+    onError: () => toast.error('Could not delete the plan'),
+  })
+  return <div className="mx-auto max-w-6xl space-y-5">
+    <header className="flex flex-wrap items-center justify-between gap-3">
+      <h2 className="text-lg font-semibold tracking-tight">Planned expenses</h2>
+      <Button type="button" disabled={!user} onClick={() => setAdding(true)}>Add plan</Button>
+    </header>
+    {loading ? <Loader /> : error ? <p className="text-sm text-rose-300" role="alert">Could not load planned expenses.</p> : <Card>
+      <PlannedExpenseTable plans={data ?? []} onDelete={setPendingDelete} />
+    </Card>}
+    <DeletePlanDialog open={pendingDelete !== null} onClose={() => setPendingDelete(null)} onConfirm={() => {
+      if (pendingDelete && !deletePlan.isPending) deletePlan.mutate(pendingDelete)
+    }} />
+    <AddPlanModal open={adding} onClose={() => setAdding(false)} onCreate={async (payload) => {
+      try { await plannedExpenseApi.create(user!.id, payload); void refetch(); return true }
+      catch { toast.error('Could not save the plan'); return false }
+    }} />
+  </div>
 }

@@ -1,7 +1,8 @@
-
 from loguru import logger
 
+from core.config import settings
 from providers.finance.finnhub_client import FinhubClient
+from providers.finance.hexafinance_client import HexaFinanceClient
 from providers.finance.polygon_client import PolygonClient
 
 
@@ -9,58 +10,40 @@ class MarketTool:
     def __init__(self) -> None:
         self._polygon_client = PolygonClient()
         self._finnhub_client = FinhubClient()
+        self._market_feed = HexaFinanceClient()
 
     async def get_market_data(self, symbol: str) -> dict:
-        result: dict = {
-            "source": "finnhub+polygon",
-            "quote": None,
-            "profile": None,
-            "ticker_details": None,
-        }
+        result = {}
 
-        # 1. Primary quote: Finnhub
-        try:
-            quote = await self._finnhub_client.get_quote(symbol)
-            result["quote"] = quote
-            result["quote_source"] = "finnhub"
-
-        except Exception as exc:
-            logger.warning(f"Finnhub quote failed for {symbol}: {exc}")
-            result["quote_error"] = str(exc)
-
-            # 2. Fallback: Polygon previous closing price
+        if settings.finnhub_api_key:
             try:
-                previous_close = (
-                    await self._polygon_client.get_previous_close(symbol)
-                )
+                quote = await self._finnhub_client.get_quote(symbol)
+                if quote and quote.get("c", 0) > 0:
+                    result.update(quote=quote, quote_source="finnhub")
+            except Exception as exc:
+                logger.warning("Finnhub quote unavailable for {}: {}", symbol, type(exc).__name__)
+            try:
+                result["profile"] = await self._finnhub_client.get_company_profile(symbol)
+            except Exception as exc:
+                logger.warning("Finnhub profile unavailable for {}: {}", symbol, type(exc).__name__)
 
-                result["quote"] = previous_close
-                result["quote_source"] = "polygon_previous_close"
+        if not result.get("quote"):
+            try:
+                quote = await self._market_feed.quote(symbol)
+                result.update(quote=quote, quote_source="market_feed")
+                if not result.get("profile"):
+                    result["profile"] = {"name": quote["company_name"]}
+            except Exception as exc:
+                logger.warning("Market feed quote unavailable for {}: {}", symbol, type(exc).__name__)
 
-            except Exception as fallback_exc:
-                logger.error(
-                    f"Polygon fallback failed for {symbol}: {fallback_exc}"
-                )
-                result["quote_fallback_error"] = str(fallback_exc)
+        if not result.get("quote") and settings.polygon_api_key:
+            try:
+                previous_close = await self._polygon_client.get_previous_close(symbol)
+                if previous_close and previous_close.get("results"):
+                    result.update(quote=previous_close, quote_source="polygon_previous_close")
+            except Exception as exc:
+                logger.warning("Polygon quote unavailable for {}: {}", symbol, type(exc).__name__)
 
-        # 3. Company profile: Finnhub
-        try:
-            profile = await self._finnhub_client.get_company_profile(symbol)
-            result["profile"] = profile
-
-        except Exception as exc:
-            logger.warning(f"Finnhub profile failed for {symbol}: {exc}")
-            result["profile_error"] = str(exc)
-
-        # 4. Ticker details: Polygon
-        try:
-            details = await self._polygon_client.get_ticker_details(symbol)
-            result["ticker_details"] = details
-
-        except Exception as exc:
-            logger.warning(
-                f"Polygon ticker details failed for {symbol}: {exc}"
-            )
-            result["ticker_details_error"] = str(exc)
-
+        if not result.get("quote"):
+            result["quote_error"] = "No quote source returned a price."
         return result

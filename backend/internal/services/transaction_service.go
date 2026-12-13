@@ -3,165 +3,76 @@ package services
 import (
 	"context"
 	"errors"
+	"math"
+	"regexp"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
-	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/cache"
 	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/models"
 	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/repositories/interfaces"
 )
 
+var marketSymbol = regexp.MustCompile(`^[A-Z0-9][A-Z0-9.^=-]{0,14}$`)
+
 type TransactionService struct {
-	userRepo        interfaces.UserRepository
-	portfolioRepo   interfaces.PortfolioRepository
 	transactionRepo interfaces.TransactionRepository
-	stockCache      *cache.StockCache
+	marketService   *MarketService
 	networthService *NetworthService
 }
 
-// this is the constructor or dependency
 func NewTransactionService(
-	userRepo interfaces.UserRepository,
-	portfolioRepo interfaces.PortfolioRepository,
 	transactionRepo interfaces.TransactionRepository,
-	stockCache *cache.StockCache,
+	marketService *MarketService,
 	networthService *NetworthService,
 ) *TransactionService {
 	return &TransactionService{
-		userRepo:        userRepo,
-		portfolioRepo:   portfolioRepo,
 		transactionRepo: transactionRepo,
-		stockCache:      stockCache,
+		marketService:   marketService,
 		networthService: networthService,
 	}
 }
 
-func (s *TransactionService) Buy(
-	ctx context.Context,
-	userID uuid.UUID,
-	symbol string,
-	qty decimal.Decimal,
-) error {
-
-	if qty.LessThanOrEqual(decimal.Zero) {
-		return errors.New("invalid quantity")
+func (s *TransactionService) Execute(
+	ctx context.Context, userID uuid.UUID, symbol string, qty decimal.Decimal, side models.OrderSide,
+) (*models.Transaction, error) {
+	symbol = strings.ToUpper(strings.TrimSpace(symbol))
+	if !marketSymbol.MatchString(symbol) || (side != models.SideBuy && side != models.SideSell) {
+		return nil, errors.New("invalid order")
+	}
+	if !qty.IsPositive() || !qty.IsInteger() || qty.GreaterThan(decimal.NewFromInt(math.MaxInt32)) {
+		return nil, errors.New("quantity must be a positive whole number")
 	}
 
-	//get live prices heheh
-	priceFloat, err := s.stockCache.GetPrice(symbol)
+	quote, err := s.marketService.GetPrice(ctx, symbol)
 	if err != nil {
-		return errors.New("price unavailable")
+		return nil, errors.New("price unavailable")
 	}
-
+	priceFloat, err := parsePrice(quote.Body.PrimaryData.LastSalePrice)
+	if err != nil || math.IsNaN(priceFloat) || math.IsInf(priceFloat, 0) || priceFloat <= 0 {
+		return nil, errors.New("price unavailable")
+	}
 	price := decimal.NewFromFloat(priceFloat)
-	total := price.Mul(qty)
-
-	//fake balance is deducted here
-	if err := s.userRepo.DeductFakeBalance(userID, total.InexactFloat64()); err != nil {
-		return errors.New("insufficient balance")
+	trade := &models.Transaction{
+		ID: uuid.New(), User_ID: userID, Symbol: symbol, Side: side,
+		Price: price, Quantity: qty, Total: price.Mul(qty).Round(2), CreatedAt: time.Now().UTC(),
+	}
+	if !trade.Total.IsPositive() {
+		return nil, errors.New("order total is below one cent")
+	}
+	if err := s.transactionRepo.ExecuteTrade(ctx, trade, int(qty.IntPart())); err != nil {
+		return nil, err
 	}
 
-	//we update the portfolio
-	if err := s.portfolioRepo.BuyStock(&models.PortfolioItem{
-		UserID:      userID,
-		StockSymbol: symbol,
-		Quantity:    int(qty.IntPart()),
-		AvgPrice:    priceFloat,
-	}); err != nil {
-		return err
-	}
-
-	//persist transaction
-	tx := &models.Transaction{
-		ID:        uuid.New(),
-		User_ID:   userID,
-		Symbol:    symbol,
-		Side:      models.SideBuy,
-		Price:     price,
-		Quantity:  qty,
-		Total:     total,
-		CreatedAt: time.Now().UTC(),
-	}
-
-	if err := s.transactionRepo.AddTransaction(tx); err != nil {
-		return err
-	}
-
-	go s.networthService.RecalculateNetworth(ctx, userID)
-
-	return nil
+	updateCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+	go func() {
+		defer cancel()
+		_, _ = s.networthService.RecalculateNetworth(updateCtx, userID)
+	}()
+	return trade, nil
 }
 
-//sell stock service
-
-func (s *TransactionService) Sell(
-	ctx context.Context,
-	userID uuid.UUID,
-	symbol string,
-	qty decimal.Decimal,
-) error {
-
-	if qty.LessThanOrEqual(decimal.Zero) {
-		return errors.New("invalid quantity")
-	}
-
-	holding, err := s.portfolioRepo.GetStockHolding(userID, symbol)
-	if err != nil || holding.Quantity < int(qty.IntPart()) {
-		return errors.New("not enough holdings")
-	}
-
-	priceFloat, err := s.stockCache.GetPrice(symbol)
-	if err != nil {
-		return errors.New("price unavailabe")
-	}
-
-	price := decimal.NewFromFloat(priceFloat)
-	total := price.Mul(qty)
-
-	//update the portfolio
-	if err := s.portfolioRepo.SellStock(
-		userID,
-		symbol,
-		int(qty.IntPart()),
-	); err != nil {
-		return err
-	}
-
-	if err := s.userRepo.IncrementFakeBalance(
-		userID,
-		total.InexactFloat64(),
-	); err != nil {
-		return err
-	}
-
-	//persist transaction that is the
-	// transaction that will be saved
-	tx := &models.Transaction{
-		ID:        uuid.New(),
-		User_ID:   userID,
-		Symbol:    symbol,
-		Side:      models.SideSell,
-		Price:     price,
-		Quantity:  qty,
-		Total:     total,
-		CreatedAt: time.Now().UTC(),
-	}
-
-	if err := s.transactionRepo.AddTransaction(tx); err != nil {
-		return err
-	}
-
-	//we use goroutine here to recalculate the networth
-	// in the background its executes successfully
-	go s.networthService.RecalculateNetworth(ctx, userID)
-
-	return nil
-}
-
-func (s *TransactionService) GetTransactions(
-	ctx context.Context,
-	userID uuid.UUID,
-) ([]models.Transaction, error) {
+func (s *TransactionService) GetTransactions(ctx context.Context, userID uuid.UUID) ([]models.Transaction, error) {
 	return s.transactionRepo.GetTransaction(userID)
 }

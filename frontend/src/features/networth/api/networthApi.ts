@@ -1,48 +1,31 @@
 import api from '../../../services/axios'
 import type { NetWorthEntry, NetWorthBreakdown } from '../types'
 
-const MOCK_HISTORY: NetWorthEntry[] = Array.from({ length: 30 }, (_, i) => ({
-  date: new Date(Date.now() - (29 - i) * 86400000).toISOString().slice(0, 10),
-  value: 115000 + Math.random() * 15000 + i * 150,
-}))
-
-const MOCK_BREAKDOWN: NetWorthBreakdown = {
-  assets: 124532.80,
-  liabilities: 18500.00,
-  networth: 106032.80,
-  categories: [
-    { label: 'Investments', value: 85872.45 },
-    { label: 'Cash', value: 18660.35 },
-    { label: 'Property', value: 20000.00 },
-    { label: 'Debt', value: -18500.00 },
-  ],
+interface ServerSnapshot { total: number; created_at: string }
+interface ServerBreakdown {
+  portfolio_value: string
+  cash_balance: string
+  total_expenses: string
+  current_net_worth: string
 }
 
 export const networthApi = {
-  getLatest: async (userId: string): Promise<{ networth: number }> => {
-    try {
-      const { data } = await api.get(`/users/${userId}/networth/latest`)
-      return data
-    } catch { return { networth: MOCK_HISTORY[MOCK_HISTORY.length - 1]?.value || 120000 } }
-  },
-
   getHistory: async (userId: string): Promise<NetWorthEntry[]> => {
-    try {
-      const { data } = await api.get(`/users/${userId}/networth/history`)
-      return data
-    } catch { return MOCK_HISTORY }
+    const { data } = await api.get<ServerSnapshot[] | null>(`/users/${userId}/networth/history`)
+    return (data ?? []).map((row) => ({ date: row.created_at, value: row.total }))
   },
-
-  getBreakdown: async (userId: string): Promise<NetWorthBreakdown> => {
-    try {
-      const { data } = await api.get(`/users/${userId}/networth/breakdown`)
-      return data
-    } catch { return MOCK_BREAKDOWN }
+  getBreakdown: async (userId: string): Promise<NetWorthBreakdown | null> => {
+    const { data } = await api.get<ServerBreakdown | null>(`/users/${userId}/networth/breakdown`)
+    if (!data) return null
+    const cash = Number(data.cash_balance)
+    const portfolio = Number(data.portfolio_value)
+    const expenses = Number(data.total_expenses)
+    return {
+      assets: cash + portfolio, liabilities: expenses, networth: Number(data.current_net_worth),
+      categories: [{ label: 'Paper balance', value: cash }, { label: 'Stock portfolio', value: portfolio }, { label: 'Expenses', value: -expenses }],
+    }
   },
-
   recalculate: async (userId: string): Promise<void> => {
-    try {
-      await api.post(`/users/${userId}/networth/recalculate`)
-    } catch { /* mock — no-op */ }
+    await api.post(`/users/${userId}/networth/recalculate`)
   },
 }

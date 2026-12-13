@@ -1,6 +1,7 @@
 package interfaces
 
 import (
+	"context"
 	"github.com/google/uuid"
 	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/models"
 )
@@ -8,6 +9,6 @@ import (
 type TransactionRepository interface {
 	BaseRepository
 
-	AddTransaction(tx *models.Transaction) error
+	ExecuteTrade(ctx context.Context, trade *models.Transaction, quantity int) error
 	GetTransaction(userID uuid.UUID) ([]models.Transaction, error)
 }

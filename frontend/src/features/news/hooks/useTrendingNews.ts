@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react'
-import { newsApi, type FinnhubNewsItem } from '../api/newsApi'
+import { newsApi, type MarketNewsItem } from '../api/newsApi'
 
 export function useTrendingNews() {
-  const [items, setItems] = useState<FinnhubNewsItem[]>([])
+  const [items, setItems] = useState<MarketNewsItem[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    newsApi.getMarketNews('general')
+    newsApi.getMarketNews()
       .then(setItems)
       .catch(() => setItems([]))
       .finally(() => setLoading(false))

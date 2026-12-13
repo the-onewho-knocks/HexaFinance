@@ -16,7 +16,6 @@ export function PlanCard({ plan, onDelete }: PlanCardProps) {
         <div>
           <div className="flex items-center gap-2">
             <Badge>{plan.category}</Badge>
-            {plan.is_recurring && <Badge variant="info">Recurring</Badge>}
           </div>
           <p className="mt-2 text-sm text-gray-200">{plan.description}</p>
           <p className="mt-1 text-xs text-gray-500">Target: {formatDate(plan.target_date)}</p>

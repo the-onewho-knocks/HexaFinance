@@ -25,13 +25,16 @@ type MarketTickerResponse struct {
 
 type NewsResponse struct {
 	Meta MarketMeta `json:"meta"`
-	Data []struct {
-		Title     string `json:"title"`
-		Link      string `json:"link"`
-		Publisher string `json:"publisher"`
-		Summary   string `json:"summary"`
-		PubDate   string `json:"pubDate"`
-	} `json:"data"`
+	Data []NewsItem `json:"data"`
+}
+
+type NewsItem struct {
+	Image     string `json:"image,omitempty"`
+	Title     string `json:"title"`
+	Link      string `json:"link"`
+	Publisher string `json:"publisher"`
+	Summary   string `json:"summary"`
+	PubDate   string `json:"pubDate"`
 }
 
 // type QuoteResponse struct {
@@ -75,9 +78,10 @@ type QuoteBody struct {
 }
 
 type PrimaryData struct {
-	LastSalePrice    string `json:"lastSalePrice"`
-	NetChange        string `json:"netChange"`
-	PercentageChange string `json:"percentageChange"`
-	IsRealTime       bool   `json:"isRealTime"`
-	Volume           string `json:"volume"`
+	LastSalePrice      string `json:"lastSalePrice"`
+	LastTradeTimestamp string `json:"lastTradeTimestamp,omitempty"`
+	NetChange          string `json:"netChange"`
+	PercentageChange   string `json:"percentageChange"`
+	IsRealTime         bool   `json:"isRealTime"`
+	Volume             string `json:"volume"`
 }

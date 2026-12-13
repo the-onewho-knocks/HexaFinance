@@ -3,10 +3,13 @@ package handler
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
+	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/middleware"
+	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/models"
 	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/services"
 )
 
@@ -14,104 +17,57 @@ type TransactionHandler struct {
 	transactionService *services.TransactionService
 }
 
-func NewTransactionHandler(
-	transactionService *services.TransactionService,
-) *TransactionHandler {
-	return &TransactionHandler{
-		transactionService: transactionService,
-	}
+func NewTransactionHandler(transactionService *services.TransactionService) *TransactionHandler {
+	return &TransactionHandler{transactionService: transactionService}
 }
 
-type transactionRequest struct {
-	UserID   string `json:"user_id"`
-	Symbol   string `json:"symbol"`
-	Quantity string `json:"quantity"` //decimal as string
-}
-
-//Handlers
-
-// buy stock
 func (h *TransactionHandler) Buy(w http.ResponseWriter, r *http.Request) {
-	defer r.Body.Close()
-
-	var req transactionRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-
-	userID, err := uuid.Parse(req.UserID)
-	if err != nil {
-		http.Error(w, "invalid user_id", http.StatusBadRequest)
-	}
-
-	qty, err := decimal.NewFromString(req.Quantity)
-	if err != nil {
-		http.Error(w, "invalid quantity", http.StatusBadRequest)
-	}
-
-	if err := h.transactionService.Buy(
-		r.Context(),
-		userID,
-		req.Symbol,
-		qty,
-	); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-
-	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(map[string]string{
-		"status": "buy order executed successfully",
-	})
+	h.execute(w, r, models.SideBuy)
 }
 
 func (h *TransactionHandler) Sell(w http.ResponseWriter, r *http.Request) {
-	defer r.Body.Close()
-
-	var req transactionRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, "invalid transaction request", http.StatusBadRequest)
-	}
-
-	userID, err := uuid.Parse(req.UserID)
-	if err != nil {
-		http.Error(w, "invalid user_ID", http.StatusBadRequest)
-	}
-
-	qty, err := decimal.NewFromString(req.Quantity)
-	if err != nil {
-		http.Error(w, "invalid quantity", http.StatusBadRequest)
-	}
-
-	if err := h.transactionService.Sell(r.Context(), userID, req.Symbol, qty); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-	}
-
-	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(map[string]string{
-		"status": "sale order executed successfully",
-	})
-
+	h.execute(w, r, models.SideSell)
 }
 
-func (h *TransactionHandler) GetTransactions(w http.ResponseWriter, r *http.Request) {
-	userIDParam := chi.URLParam(r, "user_id")
-
-	userID, err := uuid.Parse(userIDParam)
-	if err != nil {
-		http.Error(w, "invalid user_id", http.StatusBadRequest)
+func (h *TransactionHandler) execute(w http.ResponseWriter, r *http.Request, side models.OrderSide) {
+	var req struct {
+		UserID   uuid.UUID `json:"user_id"`
+		Symbol   string    `json:"symbol"`
+		Quantity string    `json:"quantity"`
 	}
-
-	transactions, err := h.transactionService.GetTransactions(
-		r.Context(),
-		userID,
-	)
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&req); err != nil {
+		http.Error(w, "invalid transaction request", http.StatusBadRequest)
+		return
+	}
+	sessionUser := r.Context().Value(middleware.UserIDKey).(uuid.UUID)
+	if req.UserID != uuid.Nil && req.UserID != sessionUser {
+		http.Error(w, "access denied", http.StatusForbidden)
+		return
+	}
+	quantity, err := strconv.ParseInt(req.Quantity, 10, 32)
+	if err != nil || quantity <= 0 {
+		http.Error(w, "quantity must be a positive whole number", http.StatusBadRequest)
+		return
+	}
+	qty := decimal.NewFromInt(quantity)
+	trade, err := h.transactionService.Execute(r.Context(), sessionUser, req.Symbol, qty, side)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
+	writeJSON(w, http.StatusCreated, map[string]any{"status": "order executed successfully", "transaction": trade})
+}
 
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(transactions)
+func (h *TransactionHandler) GetTransactions(w http.ResponseWriter, r *http.Request) {
+	userID, err := uuid.Parse(chi.URLParam(r, "user_id"))
+	if err != nil {
+		http.Error(w, "invalid user_id", http.StatusBadRequest)
+		return
+	}
+	transactions, err := h.transactionService.GetTransactions(r.Context(), userID)
+	if err != nil {
+		http.Error(w, "could not load transactions", http.StatusInternalServerError)
+		return
+	}
+	writeJSON(w, http.StatusOK, transactions)
 }

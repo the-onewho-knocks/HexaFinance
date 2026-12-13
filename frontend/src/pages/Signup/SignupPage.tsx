@@ -3,7 +3,8 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
 import { authApi } from '../../features/auth/api/authApi'
 import { setUser, setToken } from '../../features/auth/store/authSlice'
-import { GoogleLoginButton } from '../../features/auth/components/GoogleLoginButton'
+import { AuthLayout } from '../../features/auth/components/AuthLayout'
+import { Input } from '../../components/ui/Input'
 import type { AppDispatch } from '../../app/store'
 
 export default function SignupPage() {
@@ -16,9 +17,9 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false)
   const [error, setLocalError] = useState('')
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (!name || !email || !password || !confirmPassword) {
+    if (!name.trim() || !email.trim() || !password || !confirmPassword) {
       setLocalError('Please fill in all fields')
       return
     }
@@ -26,14 +27,14 @@ export default function SignupPage() {
       setLocalError('Passwords do not match')
       return
     }
-    if (password.length < 6) {
-      setLocalError('Password must be at least 6 characters')
+    if (password.length < 8) {
+      setLocalError('Password must be at least 8 characters')
       return
     }
     setLoading(true)
     setLocalError('')
     try {
-      const { token, user } = await authApi.register(name, email, password)
+      const { token, user } = await authApi.register(name.trim(), email.trim(), password)
       dispatch(setToken(token))
       dispatch(setUser(user))
       navigate('/dashboard')
@@ -45,98 +46,23 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-black p-4 animate-fadeIn"
-      style={{
-        backgroundImage: `
-          radial-gradient(ellipse at 50% 0%, rgba(127,0,255,0.12) 0%, transparent 60%),
-          radial-gradient(circle at 1px 1px, rgba(255,255,255,0.03) 1px, transparent 0)
-        `,
-        backgroundSize: '100% 100%, 40px 40px',
-      }}
+    <AuthLayout
+      title="Create an account"
+      description="Save price alerts, track a portfolio, and place simulated trades."
+      alternate={<>Already have an account? <Link to="/login">Sign in</Link></>}
     >
-      <div className="w-full max-w-sm">
-        <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-gray-100">Create Account</h1>
-          <p className="mt-1.5 text-sm text-gray-500">Start your journey with HexaFinance</p>
-        </div>
-
-        <div className="rounded-xl border border-border bg-surface p-8"
-          style={{ boxShadow: '0 4px 24px rgba(0,0,0,0.4)' }}
-        >
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-gray-400">Name</label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="John Doe"
-                className="w-full rounded-md border border-border bg-black px-3 py-2.5 text-sm text-gray-200 placeholder-gray-600 focus:border-accent focus:ring-1 focus:ring-accent/30 focus:outline-none transition-colors"
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-gray-400">Email</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full rounded-md border border-border bg-black px-3 py-2.5 text-sm text-gray-200 placeholder-gray-600 focus:border-accent focus:ring-1 focus:ring-accent/30 focus:outline-none transition-colors"
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-gray-400">Password</label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="At least 6 characters"
-                className="w-full rounded-md border border-border bg-black px-3 py-2.5 text-sm text-gray-200 placeholder-gray-600 focus:border-accent focus:ring-1 focus:ring-accent/30 focus:outline-none transition-colors"
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-gray-400">Confirm Password</label>
-              <input
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Repeat your password"
-                className="w-full rounded-md border border-border bg-black px-3 py-2.5 text-sm text-gray-200 placeholder-gray-600 focus:border-accent focus:ring-1 focus:ring-accent/30 focus:outline-none transition-colors"
-              />
-            </div>
-            {error && <p className="text-xs text-red-400">{error}</p>}
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex w-full items-center justify-center rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-50 transition-colors cursor-pointer"
-            >
-              {loading ? 'Creating account...' : 'Create Account'}
-            </button>
-          </form>
-
-          <div className="relative my-5">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-border" />
-            </div>
-            <div className="relative flex justify-center text-xs">
-              <span className="bg-surface px-2 text-gray-600">or continue with</span>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <GoogleLoginButton />
-          </div>
-
-          <p className="mt-5 text-center text-xs text-gray-600">
-            Already have an account?{' '}
-            <Link to="/login" className="text-accent-light hover:underline">Sign in</Link>
-          </p>
-        </div>
-
-        <p className="mt-6 text-center text-xs text-gray-700">
-          Go + React + Python microservices
-        </p>
-      </div>
-    </div>
+      <form onSubmit={handleSubmit} className="auth-form">
+        <Input label="Full name" name="name" autoComplete="name" placeholder="Your name" required
+          value={name} onChange={(event) => setName(event.target.value)} />
+        <Input label="Email address" name="email" type="email" autoComplete="username" placeholder="you@example.com" required
+          value={email} onChange={(event) => setEmail(event.target.value)} />
+        <Input label="Password" name="password" type="password" autoComplete="new-password" placeholder="At least 8 characters" minLength={8} required
+          value={password} onChange={(event) => setPassword(event.target.value)} />
+        <Input label="Confirm password" name="confirmPassword" type="password" autoComplete="new-password" required
+          value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} />
+        {error && <p className="auth-error" role="alert">{error}</p>}
+        <button type="submit" className="auth-primary" disabled={loading}>{loading ? 'Creating account…' : 'Create account'}</button>
+      </form>
+    </AuthLayout>
   )
 }

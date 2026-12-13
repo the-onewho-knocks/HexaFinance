@@ -23,7 +23,7 @@ export function TransactionHistory({ transactions }: TransactionHistoryProps) {
 
   return (
     <Card>
-      <div className="flex items-center justify-between mb-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <CardTitle>Transaction History</CardTitle>
         <TransactionFiltersView filters={filters} onChange={setFilters} />
       </div>

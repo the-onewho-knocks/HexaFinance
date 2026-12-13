@@ -2,9 +2,11 @@ package pgx
 
 import (
 	"context"
-	"time"
+	"errors"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/models"
 	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/repositories/interfaces"
@@ -47,6 +49,12 @@ func (r *PortfolioRepositoryPgx) GetPortfolio(userID uuid.UUID) ([]models.Portfo
 }
 
 func (r *PortfolioRepositoryPgx) BuyStock(item *models.PortfolioItem) error {
+	return buyStock(context.Background(), r.db, item)
+}
+
+func buyStock(ctx context.Context, db interface {
+	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
+}, item *models.PortfolioItem) error {
 	query := `
 	insert into portfolio_items (id , user_id , stock_symbol , quantity,avg_price,created_at , updated_at)
 	values ($1 , $2 ,$3 ,$4 , $5 , now() , now())
@@ -64,7 +72,7 @@ func (r *PortfolioRepositoryPgx) BuyStock(item *models.PortfolioItem) error {
 	updated_at = now()
 	`
 	id := uuid.New()
-	_, err := r.db.Exec(context.Background(), query,
+	_, err := db.Exec(ctx, query,
 		id,
 		item.UserID,
 		item.StockSymbol,
@@ -83,42 +91,27 @@ func (r *PortfolioRepositoryPgx) SellStock(userID uuid.UUID, stockSymbol string,
 		return err
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
-	query := `
-		select quantity from portfolio_items
-	 	where
-		user_id = $1 and stock_symbol = $2
-	`
-	var currentQty int
-	err = tx.QueryRow(ctx, query, userID, stockSymbol).Scan(&currentQty)
+	if err := sellStock(ctx, tx, userID, stockSymbol, quantity); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
+}
+
+func sellStock(ctx context.Context, tx pgx.Tx, userID uuid.UUID, symbol string, quantity int) error {
+	var held int
+	err := tx.QueryRow(ctx, `SELECT quantity FROM portfolio_items WHERE user_id = $1 AND stock_symbol = $2 FOR UPDATE`, userID, symbol).Scan(&held)
+	if errors.Is(err, pgx.ErrNoRows) || (err == nil && held < quantity) {
+		return errors.New("not enough holdings")
+	}
 	if err != nil {
 		return err
 	}
-
-	if currentQty == quantity {
-		delQuery := `
-			delete from portfolio_items
-			where
-			user_id = $1 and stock_symbol = $2
-		`
-		if _, err := tx.Exec(ctx, delQuery, userID, stockSymbol); err != nil {
-			return err
-		}
+	if held == quantity {
+		_, err = tx.Exec(ctx, `DELETE FROM portfolio_items WHERE user_id = $1 AND stock_symbol = $2`, userID, symbol)
 	} else {
-		updateQuery := `
-			update portfolio_items
-			set quantity = quantity - $1 , updated_at = $2
-			where user_id = $3 and stock_symbol = $4
-		`
-		if _, err := tx.Exec(ctx, updateQuery, quantity, time.Now().UTC(), userID, stockSymbol); err != nil {
-			return err
-		}
+		_, err = tx.Exec(ctx, `UPDATE portfolio_items SET quantity = quantity - $3, updated_at = now() WHERE user_id = $1 AND stock_symbol = $2`, userID, symbol, quantity)
 	}
-
-	if err := tx.Commit(ctx); err != nil {
-		return err
-	}
-
-	return nil
+	return err
 }
 
 func (r *PortfolioRepositoryPgx) GetStockHolding(userID uuid.UUID, stockSymbol string) (*models.PortfolioItem, error) {

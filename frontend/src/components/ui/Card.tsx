@@ -8,15 +8,15 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 
 const paddings = { none: '', sm: 'p-3', md: 'p-5', lg: 'p-8' }
 const variants = {
-  glass: 'glass glass-hover',
-  elevated: 'glass glass-hover shadow-lg shadow-black/30',
+  glass: 'glass',
+  elevated: 'glass shadow-lg shadow-black/30',
   solid: 'bg-surface border border-border',
 }
 
 export function Card({ className, padding = 'md', variant = 'glass', children, ...props }: CardProps) {
   return (
     <div
-      className={cn('rounded-xl transition-all duration-300 hover:-translate-y-0.5', variants[variant], paddings[padding], className)}
+      className={cn('rounded-xl', variants[variant], paddings[padding], className)}
       {...props}
     >
       {children}

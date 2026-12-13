@@ -1,63 +1,34 @@
-import { useState } from 'react'
-import { LogOut, User, Menu } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
-import { toast } from 'sonner'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useDispatch } from 'react-redux'
+import { ArrowUpRight, Menu } from 'lucide-react'
+import { useAuth } from '../../features/auth/hooks/useAuth'
+import { logout } from '../../features/auth/store/authSlice'
+import { BrandLogo } from './BrandLogo'
 
-interface HeaderProps {
-  onToggleSidebar: () => void
-}
-
-export default function Header({ onToggleSidebar }: HeaderProps) {
+export default function Header({ sidebarOpen, onToggleSidebar }: { sidebarOpen: boolean; onToggleSidebar: () => void }) {
   const navigate = useNavigate()
-  const [open, setOpen] = useState(false)
-  const isGuest = localStorage.getItem('guest_mode') === 'true'
-
-  const handleLogout = () => {
-    localStorage.removeItem('auth_token')
-    localStorage.removeItem('guest_mode')
-    toast.success('Logged out')
-    navigate('/')
-  }
+  const dispatch = useDispatch()
+  const { token, user, isAuthenticated } = useAuth()
+  const { pathname } = useLocation()
+  const page = pathname === '/' ? 'Markets' : pathname.split('/')[1].replaceAll('-', ' ')
 
   return (
-    <header className="sticky top-0 z-30 bg-black/60 backdrop-blur-xl border-b border-white/5">
-      <div className="flex h-14 items-center justify-between px-6">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={onToggleSidebar}
-            className="rounded-lg p-2 text-gray-400 hover:bg-white/5 hover:text-gray-200 transition-all duration-200 cursor-pointer"
-            aria-label="Toggle sidebar"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
-          {isGuest && (
-            <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-medium text-gray-500 backdrop-blur-sm">Guest</span>
-          )}
-        </div>
-        <div className="relative">
-          <button
-            onClick={() => setOpen(!open)}
-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-400 hover:bg-white/5 transition-all duration-200 cursor-pointer"
-          >
-            <User className="h-4 w-4" />
-          </button>
-          {open && (
-            <div className="absolute right-0 mt-2 w-40 rounded-xl border border-white/10 bg-black/80 backdrop-blur-xl py-1.5 shadow-2xl shadow-black/40">
-              <button
-                onClick={() => { navigate('/profile'); setOpen(false) }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-sm text-gray-300 hover:bg-white/5 transition-colors cursor-pointer"
-              >
-                <User className="h-4 w-4" /> Profile
-              </button>
-              <button
-                onClick={handleLogout}
-                className="flex w-full items-center gap-2 px-3 py-2 text-sm text-red-400 hover:bg-white/5 transition-colors cursor-pointer"
-              >
-                <LogOut className="h-4 w-4" /> Sign out
-              </button>
-            </div>
-          )}
-        </div>
+    <header className="workspace-header">
+      <div className="workspace-header-title">
+        <button type="button" onClick={onToggleSidebar} aria-label="Toggle navigation" aria-expanded={sidebarOpen} aria-controls="workspace-sidebar" className="workspace-menu" id="workspace-menu">
+          <Menu size={20} />
+        </button>
+        <Link className="workspace-mobile-brand" to="/"><BrandLogo /></Link>
+        <div className="workspace-breadcrumb"><span>Workspace</span><span>/</span><strong>{page}</strong></div>
+      </div>
+      <div className="workspace-header-actions">
+        {token ? <>
+          <Link className="workspace-signin" to="/profile">{user?.name || 'Profile'}</Link>
+          <button type="button" className="workspace-action" onClick={() => { dispatch(logout()); navigate('/') }}>Sign out</button>
+        </> : <>
+          <Link className="workspace-signin" to="/login">Sign in</Link>
+          <Link className="workspace-action" to={isAuthenticated ? '/trade' : '/login?guest=1'}>{isAuthenticated ? 'Paper trade' : 'Explore as guest'} <ArrowUpRight size={14} /></Link>
+        </>}
       </div>
     </header>
   )

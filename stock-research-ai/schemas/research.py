@@ -27,6 +27,7 @@ class ResearchResponse(BaseModel):
     company_name: str = ""
     executive_summary: str = ""
     investment_thesis: str = ""
+    analysis_model: str | None = None
     recommendation: str = "HOLD"
     confidence_score: float = 0.0
     news_summary: str = ""

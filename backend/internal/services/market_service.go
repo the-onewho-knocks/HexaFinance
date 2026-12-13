@@ -4,7 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -48,17 +50,47 @@ func parseChange(s string) float64 {
 	return val
 }
 
-func (s *MarketService) GetPrice(
-	ctx context.Context,
-	symbol string,
-) (*stockapi.QuoteResponse, error) {
+func (s *MarketService) GetPrice(ctx context.Context, symbol string) (*stockapi.QuoteResponse, error) {
+	symbol = strings.ToUpper(strings.TrimSpace(symbol))
+	if !marketSymbol.MatchString(symbol) {
+		return nil, fmt.Errorf("invalid market symbol")
+	}
+	if quote, ok := s.cache.GetPrice(ctx, symbol); ok && usableQuote(quote) {
+		return quote, nil
+	}
 
-	url := fmt.Sprintf(
-		"https://yahoo-finance15.p.rapidapi.com/api/v1/markets/quote?ticker=%s&type=STOCKS",
-		symbol,
-	)
+	var quote *stockapi.QuoteResponse
+	if s.apiKey != "" {
+		quote, _ = s.rapidQuote(ctx, symbol)
+	}
+	if !usableQuote(quote) {
+		var err error
+		quote, err = stockapi.NasdaqQuote(ctx, symbol)
+		if err != nil || !usableQuote(quote) {
+			return nil, fmt.Errorf("quote unavailable for %s", symbol)
+		}
+	}
 
-	req, _ := http.NewRequestWithContext(ctx, "GET", url, nil)
+	price, _ := parsePrice(quote.Body.PrimaryData.LastSalePrice)
+	_ = s.stockCache.SetStockData(symbol, price, parseChange(quote.Body.PrimaryData.NetChange))
+	s.cache.SetPrice(ctx, symbol, quote)
+	return quote, nil
+}
+
+func usableQuote(quote *stockapi.QuoteResponse) bool {
+	if quote == nil {
+		return false
+	}
+	price, err := parsePrice(quote.Body.PrimaryData.LastSalePrice)
+	return err == nil && price > 0 && !math.IsInf(price, 0)
+}
+
+func (s *MarketService) rapidQuote(ctx context.Context, symbol string) (*stockapi.QuoteResponse, error) {
+	endpoint := "https://yahoo-finance15.p.rapidapi.com/api/v1/markets/quote?ticker=" + url.QueryEscape(symbol) + "&type=STOCKS"
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return nil, err
+	}
 	req.Header.Set("x-rapidapi-host", "yahoo-finance15.p.rapidapi.com")
 	req.Header.Set("x-rapidapi-key", s.apiKey)
 
@@ -67,104 +99,16 @@ func (s *MarketService) GetPrice(
 		return nil, err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("quote provider returned status %d", resp.StatusCode)
+	}
 
 	var quote stockapi.QuoteResponse
 	if err := json.NewDecoder(resp.Body).Decode(&quote); err != nil {
 		return nil, err
 	}
-
-	s.cache.SetPrice(ctx, symbol, &quote)
-
-	price, err := parsePrice(quote.Body.PrimaryData.LastSalePrice)
-	if err == nil {
-		change := parseChange(quote.Body.PrimaryData.NetChange)
-
-		// Cache failure should NOT break price fetch
-		_ = s.stockCache.SetStockData(
-			symbol,
-			price,
-			change,
-		)
-	}
-
 	return &quote, nil
 }
-
-//this is the working one incase everything fails
-// func (s *MarketService) GetPrice(
-// 	ctx context.Context,
-// 	symbol string,
-// ) (*stockapi.QuoteResponse, error) {
-
-// 	if cached, ok := s.cache.GetPrice(ctx, symbol); ok {
-// 		return cached, nil
-// 	}
-
-// 	url := fmt.Sprintf(
-// 		"https://yahoo-finance15.p.rapidapi.com/api/v1/markets/quote?ticker=%s&type=STOCKS",
-// 		symbol,
-// 	)
-
-// 	req, _ := http.NewRequestWithContext(ctx, "GET", url, nil)
-// 	req.Header.Set("x-rapidapi-host", "yahoo-finance15.p.rapidapi.com")
-// 	req.Header.Set("x-rapidapi-key", s.apiKey)
-
-// 	resp, err := s.client.Do(req)
-// 	if err != nil {
-// 		return nil, err
-// 	}
-// 	defer resp.Body.Close()
-
-// 	var quote stockapi.QuoteResponse
-// 	if err := json.NewDecoder(resp.Body).Decode(&quote); err != nil {
-// 		return nil, err
-// 	}
-
-// 	s.cache.SetPrice(ctx, symbol, &quote)
-// 	return &quote, nil
-// }
-
-// func (s *MarketService) GetPrice(
-// 	ctx context.Context,
-// 	symbol string,
-// ) (*stockapi.QuoteResponse, error) {
-
-// 	//  Cache first
-// 	if cached, ok := s.cache.GetPrice(ctx, symbol); ok {
-// 		return cached, nil
-// 	}
-
-// 	//  Build request
-// 	url := fmt.Sprintf(
-// 		"https://yahoo-finance15.p.rapidapi.com/api/v1/markets/quote?ticker=%s&type=STOCKS",
-// 		symbol,
-// 	)
-
-// 	req, _ := http.NewRequestWithContext(ctx, "GET", url, nil)
-// 	req.Header.Set("x-rapidapi-host", "yahoo-finance15.p.rapidapi.com")
-// 	req.Header.Set("x-rapidapi-key", s.apiKey)
-
-// 	//  Execute request
-// 	resp, err := s.client.Do(req)
-// 	if err != nil {
-// 		return nil, err
-// 	}
-// 	defer resp.Body.Close()
-
-// 	//  READ RAW RESPONSE
-// 	raw, _ := io.ReadAll(resp.Body)
-// 	fmt.Println("RAW RESPONSE:", string(raw))
-
-// 	// Decode correctly
-// 	var quote stockapi.QuoteResponse
-// 	if err := json.Unmarshal(raw, &quote); err != nil {
-// 		return nil, err
-// 	}
-
-// 	// Cache & return
-// 	s.cache.SetPrice(ctx, symbol, &quote)
-// 	return &quote, nil
-// }
 
 func (s *MarketService) GetPrices(
 	ctx context.Context,
@@ -220,7 +164,11 @@ func (s *MarketService) StartPriceStream(
 				return
 			case <-ticker.C:
 				prices := s.GetPrices(ctx, symbols)
-				out <- prices
+				select {
+				case out <- prices:
+				case <-ctx.Done():
+					return
+				}
 			}
 		}
 	}()
@@ -250,36 +198,6 @@ func (s *MarketService) StartPriceStream(
 // 		}
 // 	}()
 // }
-
-func (s *MarketService) GetMarketNews(ctx context.Context, ticker string) (*stockapi.NewsResponse, error) {
-	key := "news:" + ticker
-
-	var cached stockapi.NewsResponse
-	if s.cache.Get(ctx, key, &cached) {
-		return &cached, nil
-	}
-
-	url := fmt.Sprintf(
-		"https://yahoo-finance15.p.rapidapi.com/api/v2/markets/news?ticker=%s&type=ALL",
-		ticker,
-	)
-
-	req, _ := http.NewRequest("GET", url, nil)
-	req.Header.Set("x-rapidapi-host", "yahoo-finance15.p.rapidapi.com")
-	req.Header.Set("x-rapidapi-key", s.apiKey)
-
-	resp, err := s.client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	var data stockapi.NewsResponse
-	json.NewDecoder(resp.Body).Decode(&data)
-
-	s.cache.Set(ctx, key, &data, 60*time.Second)
-	return &data, nil
-}
 
 func (s *MarketService) GetQuote(ctx context.Context, ticker string) (*stockapi.MarketTickerResponse, error) {
 	key := "quote:" + ticker

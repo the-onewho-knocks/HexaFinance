@@ -1,16 +1,22 @@
 @import "tailwindcss";
 
-@theme {
-  --color-accent: #7F00FF;
-  --color-accent-hover: #6B00DB;
-  --color-accent-light: #A64DFF;
-  --color-accent-dark: #5C00B3;
-  --color-surface: #0d0d0d;
-  --color-surface-hover: #121212;
-  --color-border: #1f1f1f;
-  --color-border-light: #2a2a2a;
-  --color-muted: #363636;
+@theme static {
+  --color-accent: #e03fd8;
+  --color-accent-hover: #ee69e7;
+  --color-accent-light: #f5a5f1;
+  --color-accent-dark: #d53ace;
+  --color-accent-ink: #1b071a;
+  --color-surface: #0e0e0e;
+  --color-surface-hover: #171717;
+  --color-border: #242424;
+  --color-border-light: #343434;
+  --color-muted: #464646;
   --color-text-secondary: #9ca3af;
+}
+
+:root {
+  --accent-surface: color-mix(in srgb, var(--color-accent) 18%, #101010);
+  --accent-border: color-mix(in srgb, var(--color-accent) 45%, #242424);
 }
 
 body {
@@ -32,15 +38,15 @@ body {
   background: #000000;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1f1f1f;
+  background: #242424;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #363636;
+  background: #464646;
 }
 * {
   scrollbar-width: thin;
-  scrollbar-color: #1f1f1f #000000;
+  scrollbar-color: #242424 #000000;
 }
 
 @keyframes marquee {
@@ -77,23 +83,23 @@ body {
 
 /* Glass card */
 .glass {
-  background: rgba(13, 13, 13, 0.6);
+  background: #0d0d0d;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid #282828;
 }
 
 .glass-hover {
   transition: all 0.2s ease;
 }
 .glass-hover:hover {
-  background: rgba(13, 13, 13, 0.8);
-  border-color: rgba(127, 0, 255, 0.2);
-  box-shadow: 0 4px 24px rgba(127, 0, 255, 0.08);
+  background: rgba(14, 14, 14, 0.8);
+  border-color: color-mix(in srgb, var(--color-accent) 20%, transparent);
+  box-shadow: 0 4px 24px color-mix(in srgb, var(--color-accent) 8%, transparent);
 }
 
 .glass-card {
-  background: rgba(13, 13, 13, 0.5);
+  background: rgba(14, 14, 14, 0.5);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.06);
@@ -101,12 +107,20 @@ body {
   transition: all 0.25s ease;
 }
 .glass-card:hover {
-  background: rgba(13, 13, 13, 0.7);
-  border-color: rgba(127, 0, 255, 0.15);
+  background: rgba(14, 14, 14, 0.7);
+  border-color: color-mix(in srgb, var(--color-accent) 15%, transparent);
   transform: translateY(-1px);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 }
 
 select, input, textarea {
   transition: all 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
 }

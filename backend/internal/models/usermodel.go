@@ -11,7 +11,8 @@ type User struct {
 	Email        string    `json:"email" db:"email"`
 	FullName     string    `json:"full_name" db:"full_name"`
 	AvatarURL    string    `json:"avatar_url" db:"avatar_url"`
-	GoogleID     string    `json:"google_id" db:"google_id"`
+	PasswordHash string    `json:"-" db:"password_hash"`
+	GoogleID     string    `json:"-" db:"google_id"`
 	Fake_Balance float64   `json:"fake_balance" db:"fake_balance"`
 	IsAdmin      bool      `json:"is_admin" db:"is_admin"`
 

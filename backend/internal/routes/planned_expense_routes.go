@@ -2,6 +2,7 @@ package routes
 
 import (
 	"github.com/go-chi/chi/v5"
+	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/middleware"
 
 	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/handlers"
 )
@@ -12,6 +13,7 @@ func RegisterPlannedExpenseRoutes(
 	handler *handler.PlannedExpenseHandler,
 ) {
 	r.Route("/users/{userID}/planned-expenses", func(r chi.Router) {
+		r.Use(middleware.Auth, middleware.Owner("userID"))
 
 		// Create planned expense
 		r.Post("/", handler.CreatePlan)

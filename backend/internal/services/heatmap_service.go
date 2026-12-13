@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"math"
 	"strconv"
 	"strings"
 
@@ -22,43 +23,54 @@ func NewHeatmapService(
 	return &HeatmapService{client: client, cache: cache}
 }
 
-func parseNumber(s string) float64 {
-	s = strings.ReplaceAll(s, "$", "")
-	s = strings.ReplaceAll(s, ",", "")
-	s = strings.ReplaceAll(s, "%", "")
-	v, _ := strconv.ParseFloat(s, 64)
-	return v
+func heatmapNumber(value string) (float64, bool) {
+	clean := strings.NewReplacer("$", "", ",", "", "%", "", "−", "-").Replace(strings.TrimSpace(value))
+	number, err := strconv.ParseFloat(clean, 64)
+	return number, err == nil && !math.IsNaN(number) && !math.IsInf(number, 0)
 }
 
-func (s *HeatmapService) GetMarketHeatmap(
-	ctx context.Context,
-	page int,
-) ([]models.HeatmapBlock, error) {
-
+func (s *HeatmapService) GetMarketHeatmap(ctx context.Context, page int) ([]models.HeatmapBlock, error) {
 	var cached []models.HeatmapBlock
-	if ok, _ := s.cache.Get(ctx, page, &cached); ok {
+	if ok, _ := s.cache.Get(ctx, page, &cached); ok && len(cached) > 0 && cached[0].Source != "" {
 		return cached, nil
 	}
 
-	resp, err := s.client.GetMarketTickersRaw(page)
-	if err != nil {
-		return nil, err
+	var heatmap []models.HeatmapBlock
+	if response, err := s.client.GetMarketTickersRaw(page); err == nil {
+		heatmap = heatmapBlocks(response.Body, "Configured market provider")
 	}
-
-	heatmap := make([]models.HeatmapBlock, 0, len(resp.Body))
-	for _, t := range resp.Body {
-		change := parseNumber(t.PctChange)
-		heatmap = append(heatmap, models.HeatmapBlock{
-			Symbol:    t.Symbol,
-			Name:      t.Name,
-			Value:     parseNumber(t.MarketCap),
-			ChangePct: parseNumber(t.PctChange),
-			Color:     heatmapColor(change),
-		})
+	if len(heatmap) == 0 {
+		tickers, err := stockapi.NasdaqMarketTickers(ctx, page)
+		if err != nil {
+			return nil, err
+		}
+		heatmap = heatmapBlocks(tickers, "Nasdaq")
 	}
 
 	_ = s.cache.Set(ctx, page, heatmap)
 	return heatmap, nil
+}
+
+func heatmapBlocks(tickers []models.MarketTicker, source string) []models.HeatmapBlock {
+	blocks := make([]models.HeatmapBlock, 0, len(tickers))
+	seen := make(map[string]bool)
+	for _, ticker := range tickers {
+		change, valid := heatmapNumber(ticker.PctChange)
+		symbol := strings.TrimSpace(ticker.Symbol)
+		if !valid || symbol == "" || seen[symbol] {
+			continue
+		}
+		seen[symbol] = true
+		value, hasCap := heatmapNumber(ticker.MarketCap)
+		if !hasCap || value < 0 {
+			value = 0
+		}
+		blocks = append(blocks, models.HeatmapBlock{
+			Symbol: symbol, Name: ticker.Name, Value: value,
+			ChangePct: change, Color: heatmapColor(change), Source: source,
+		})
+	}
+	return blocks
 }
 
 func heatmapColor(change float64) string {

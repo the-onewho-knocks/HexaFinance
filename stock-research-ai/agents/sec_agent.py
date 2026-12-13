@@ -3,7 +3,6 @@ import re
 
 from loguru import logger
 
-from core.config import settings
 from providers.llm.gateway import LLMGateway
 from schemas.llm import LLMRequest
 from tools.sec_tool import SECTool
@@ -12,12 +11,7 @@ from tools.sec_tool import SECTool
 class SECAgent:
     def __init__(self) -> None:
         self._tool = SECTool()
-        has_gemini = bool(settings.gemini_api_key)
-        has_groq = bool(settings.groq_api_key)
-        self._llm_available = has_gemini or has_groq
-        if self._llm_available:
-            provider = "groq" if has_groq else "gemini"
-            self._llm = LLMGateway(provider=provider)
+        self._llm = LLMGateway()
 
     async def run(self, symbol: str) -> dict:
         filings_result = await self._tool.get_all_filings(symbol)
@@ -29,12 +23,13 @@ class SECAgent:
         html = filings_result.get("latest_10k_html", "")
         insider_trades = filings_result.get("insider_trades", [])
 
-        risk_factors = self._tool.extract_risk_factors(html)
-        mda_text = self._tool.extract_mda(html)
-        key_metrics = self._tool.extract_key_metrics_from_10k(html)
-        material_events = self._tool.extract_material_events(html)
+        filing = self._tool.extract_filing_content(html)
+        risk_factors = filing["risk_factors"]
+        mda_text = filing["management"]
+        key_metrics = filing["key_metrics"]
+        material_events = filing["material_events"]
 
-        if self._llm_available:
+        if self._llm.available:
             insights = await self._llm_insights(
                 symbol, risk_factors, mda_text,
                 insider_trades, material_events, key_metrics,
@@ -68,7 +63,7 @@ class SECAgent:
             "opportunities": insights.get("opportunities", []),
             "source": "sec",
             "sources": sources,
-            "latest_10k_html": html,        
+            "annual_filing_read": bool(html),
             "error": filings_result.get("error"),
         }
 
@@ -185,8 +180,8 @@ class SECAgent:
                 "red_flags": [],
                 "opportunities": [],
                 "source": "sec",
-                "sources": sources,
-                "latest_10k_html": "",             
+                "sources": [],
+                "annual_filing_read": False,
                 "error": raw.get("error"),
             }
 
@@ -224,6 +219,7 @@ class SECAgent:
             "opportunities": [],
             "source": "sec",
             "sources": sources,
+            "annual_filing_read": False,
             "error": raw.get("error"),
         }
 
@@ -289,63 +285,3 @@ class SECAgent:
             return json.loads(match.group(0))
         # Fallback
         return self._deterministic_insights(risk_factors, mda_text, insider_trades, material_events, key_metrics)
-
-# from tools.sec_tool import SECTool
-
-
-# class SECAgent:
-#     def __init__(self):
-#         self._tool = SECTool()
-
-#     async def run(self, symbol: str):
-#         raw = await self._tool.get_filings(symbol, form_type="10-K", hits=3)
-#         filings = raw.get("filings", [])
-
-#         if not filings:
-#             return {
-#                 "sec_summary": f"No SEC filings found for {symbol}",
-#                 "sources": [],
-#                 "risk_factors": [],
-#                 "filing_highlights": "",
-#                 "source": "sec",
-#                 "error": raw.get("error"),
-#             }
-
-#         latest = filings[0]
-#         # real filings have no "description"/"summary" text field in search
-#         # results (those are only present for some form types) — fall back
-#         # to a constructed description from what's actually returned
-#         highlights = (
-#             latest.get("description")
-#             or latest.get("summary")
-#             or f"{latest.get('form', '')} filed {latest.get('file_date', '')} "
-#                f"for period ending {latest.get('period_ending', '')}"
-#         )
-#         highlights_text = str(highlights)[:1500]
-
-#         sources = [
-#             {
-#                 "type": "sec",
-#                 "title": f.get("title", ""),
-#                 "url": f.get("url"),
-#             }
-#             for f in filings[:3]
-#         ]
-
-#         risk_factors = []
-#         if "risk" in highlights_text.lower():
-#             risk_factors.append("Risk factor identified in latest filing")
-
-#         summary = (
-#             f"Found {len(filings)} SEC filings for {symbol}. "
-#             f"Latest: {highlights_text[:200]}..."
-#         )
-
-#         return {
-#             "sec_summary": summary,
-#             "sources": sources,
-#             "risk_factors": risk_factors,
-#             "filing_highlights": highlights_text,
-#             "source": "sec",
-#             "error": None,
-#         }

@@ -6,13 +6,12 @@ from tenacity import retry, stop_after_attempt, wait_exponential
 
 from core.cache import cache_get, cache_set
 from core.config import settings
-
-from core.config import settings
 from core.exceptions import ProviderError
 
 SEC_BASE = "https://www.sec.gov"
 BASE = "https://efts.sec.gov/LATEST/search-index"
 CIK_URL = "https://www.sec.gov/files/company_tickers.json"
+COMPANY_FACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
 SUBMISSIONS_URL = "https://data.sec.gov/submissions/CIK{cik}.json"
 IX_VIEWER = "https://www.sec.gov/ix?doc=/Archives/edgar/data/{cik}/{accession}/{primary_doc}"
 ARCHIVES = "https://www.sec.gov/Archives/edgar/data/{cik}/{accession}/{primary_doc}"
@@ -77,6 +76,12 @@ class SECClient:
 
         return None
         
+    async def get_company_facts(self, cik: str) -> dict:
+        async with httpx.AsyncClient(timeout=15, headers=self.HEADERS) as client:
+            response = await client.get(COMPANY_FACTS_URL.format(cik=cik))
+            response.raise_for_status()
+            return response.json()
+
     @retry(stop=stop_after_attempt(5), wait=wait_exponential(min=1, max=8))
     async def get_submissions(self, cik: str) -> dict:
         cached = await cache_get("sec", f"submissions:{cik}")

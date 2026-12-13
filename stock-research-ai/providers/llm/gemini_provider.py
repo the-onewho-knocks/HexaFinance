@@ -20,7 +20,7 @@ class GeminiProvider:
         contents.append(types.Content(role="user", parts=[types.Part(text=req.prompt)]))
 
         try:
-            response = self._client.models.generate_content(
+            response = await self._client.aio.models.generate_content(
                 model=model,
                 contents=contents,
                 config=types.GenerateContentConfig(

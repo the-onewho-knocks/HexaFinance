@@ -49,6 +49,10 @@ func (h *MarketHandler) GetPrices(w http.ResponseWriter, r *http.Request) {
 	}
 
 	symbols := strings.Split(query, ",")
+	if len(symbols) > 25 {
+		http.Error(w, "at most 25 symbols are supported", http.StatusBadRequest)
+		return
+	}
 	data := h.service.GetPrices(r.Context(), symbols)
 
 	json.NewEncoder(w).Encode(data)
@@ -66,6 +70,10 @@ func (h *MarketHandler) PriceStream(w http.ResponseWriter, r *http.Request) {
 	}
 
 	symbols := strings.Split(query, ",")
+	if len(symbols) > 25 {
+		http.Error(w, "at most 25 symbols are supported", http.StatusBadRequest)
+		return
+	}
 
 	// 🔥 REQUIRED HEADERS FOR STREAMING
 	w.Header().Set("Content-Type", "text/event-stream")

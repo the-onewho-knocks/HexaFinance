@@ -22,14 +22,19 @@ func (h *HeatmapHandler) GetMarketHeatmap(
 	r *http.Request,
 ) {
 
-	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
-	if page == 0 {
-		page = 1
+	page := 1
+	if value := r.URL.Query().Get("page"); value != "" {
+		number, err := strconv.Atoi(value)
+		if err != nil || number < 1 || number > 10000 {
+			http.Error(w, "invalid heatmap page", http.StatusBadRequest)
+			return
+		}
+		page = number
 	}
 
 	data, err := h.service.GetMarketHeatmap(r.Context(), page)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, "market data provider unavailable", http.StatusBadGateway)
 		return
 	}
 

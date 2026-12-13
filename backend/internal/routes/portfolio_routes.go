@@ -3,6 +3,7 @@ package routes
 import (
 	"github.com/go-chi/chi/v5"
 	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/handlers"
+	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/middleware"
 )
 
 func RegisterPortfolioRoutes(
@@ -10,16 +11,17 @@ func RegisterPortfolioRoutes(
 	h *handler.PortfolioHandler,
 ) {
 	r.Route("/portfolio", func(r chi.Router) {
+		r.Use(middleware.Auth)
 
 		// portfolio listing
-		r.Get("/{user_id}", h.GetPortfolio)
+		r.With(middleware.Owner("user_id")).Get("/{user_id}", h.GetPortfolio)
 
 		// portfolio metrics (market value, invested amount)
-		r.Get("/{user_id}/metrics", h.GetPortfolioMetrics)
+		r.With(middleware.Owner("user_id")).Get("/{user_id}/metrics", h.GetPortfolioMetrics)
 
 		// trading actions
 		//this are admin internal actions the user should not use this functions actully
-		r.Post("/buy", h.BuyStock)
-		r.Post("/sell", h.SellStock)
+		r.With(middleware.Admin).Post("/buy", h.BuyStock)
+		r.With(middleware.Admin).Post("/sell", h.SellStock)
 	})
 }

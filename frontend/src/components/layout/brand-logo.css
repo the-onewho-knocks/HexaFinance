@@ -1,0 +1,22 @@
+.brand-logo {
+  /* Frame the supplied lockup inside its transparent 1344 × 756 canvas. */
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: var(--brand-logo-width, 9.25rem);
+  aspect-ratio: 1144 / 426;
+}
+
+.brand-logo img {
+  position: absolute;
+  inset: -38.97% auto auto -8.74%;
+  width: 117.48%;
+  max-width: none;
+  height: auto;
+}
+
+.brand-logo-light-wordmark {
+  /* Lighten the dark “finance” lettering while preserving the original mark. */
+  clip-path: inset(0 0 0 60.12%);
+  filter: brightness(0) invert(.94);
+}

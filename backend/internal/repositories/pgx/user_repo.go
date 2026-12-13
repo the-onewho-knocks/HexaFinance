@@ -32,9 +32,10 @@ func (r *UserRepositoryPgx) CreateUser(user *models.User) error {
 			fake_balance,
 			is_admin,
 			created_at,
-			updated_at
+			updated_at,
+			password_hash
 		)
-		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+		VALUES ($1,$2,$3,$4,NULLIF($5,''),$6,$7,$8,$9,NULLIF($10,''))
 	`
 
 	_, err := r.db.Exec(
@@ -49,6 +50,7 @@ func (r *UserRepositoryPgx) CreateUser(user *models.User) error {
 		user.IsAdmin,
 		user.CreatedAt,
 		user.UpdatedAt,
+		user.PasswordHash,
 	)
 
 	return err
@@ -56,48 +58,17 @@ func (r *UserRepositoryPgx) CreateUser(user *models.User) error {
 
 // im a but suspicious here to the id may cause data type conflict
 func (r *UserRepositoryPgx) GetUserByID(id uuid.UUID) (*models.User, error) {
-	user := models.User{}
-	query := `
-	select  id , email , full_name , avatar_url, google_id, fake_balance
-	from users where id=$1
-	`
-	if err := r.db.QueryRow(context.Background(), query, id).Scan(
-		&user.ID,
-		&user.Email,
-		&user.FullName,
-		&user.AvatarURL,
-		&user.GoogleID,
-		&user.Fake_Balance,
-	); err != nil {
-		return nil, err
-	}
-	return &user, nil
+	return r.getSingle("id=$1", id)
 }
 
 func (r *UserRepositoryPgx) GetUserByEmail(email string) (*models.User, error) {
-	user := models.User{}
-	query := `
-		SELECT id, email, full_name, avatar_url, google_id, fake_balance
-		FROM users WHERE email=$1
-	`
-	err := r.db.QueryRow(context.Background(), query, email).Scan(
-		&user.ID,
-		&user.Email,
-		&user.FullName,
-		&user.AvatarURL,
-		&user.GoogleID,
-		&user.Fake_Balance,
-	)
-	if err != nil {
-		return nil, err
-	}
-	return &user, nil
+	return r.getSingle("email=$1", email)
 }
 
 func (r *UserRepositoryPgx) UpdateUser(user *models.User) error {
 	query := `
 		UPDATE users
-		SET 
+		SET
 			full_name=$1,
 			avatar_url=$2,
 			updated_at=$3
@@ -134,8 +105,8 @@ func (r *UserRepositoryPgx) DeductFakeBalance(userID uuid.UUID, amount float64) 
 
 func (r *UserRepositoryPgx) getSingle(where string, value any) (*models.User, error) {
 	query := `
-		select id , email , full_name , avatar_url , google_id , fake_balance
-		, is_admin , created_at , updated_at 
+		select id, email, full_name, COALESCE(avatar_url, ''), COALESCE(google_id, ''), fake_balance,
+		       is_admin, created_at, updated_at, COALESCE(password_hash, '')
 		from users where
 	` + where
 
@@ -151,6 +122,7 @@ func (r *UserRepositoryPgx) getSingle(where string, value any) (*models.User, er
 		&u.IsAdmin,
 		&u.CreatedAt,
 		&u.UpdatedAt,
+		&u.PasswordHash,
 	)
 
 	if err != nil {

@@ -1,4 +1,4 @@
-from langgraph.graph import END, StateGraph
+from langgraph.graph import END, START, StateGraph
 
 from core.constants import (
     NODE_NEWS,
@@ -10,7 +10,6 @@ from core.constants import (
     NODE_AGGREGATE,
 )
 
-from graph.edges import ALL_NODES
 from graph.nodes import (
     aggregation_node,
     financial_node,
@@ -34,14 +33,10 @@ def build_graph() -> StateGraph:
     workflow.add_node(NODE_MEMORY, memory_node)
     workflow.add_node(NODE_AGGREGATE, aggregation_node)
 
-    workflow.set_entry_point(NODE_NEWS)
-
-    workflow.add_edge(NODE_NEWS, NODE_FINANCIAL)
-    workflow.add_edge(NODE_FINANCIAL, NODE_MARKET)
-    workflow.add_edge(NODE_MARKET, NODE_SEC)
+    for node in (NODE_NEWS, NODE_FINANCIAL, NODE_MARKET, NODE_SEC, NODE_MEMORY):
+        workflow.add_edge(START, node)
     workflow.add_edge(NODE_SEC, NODE_QDRANT)
-    workflow.add_edge(NODE_QDRANT, NODE_MEMORY)
-    workflow.add_edge(NODE_MEMORY, NODE_AGGREGATE)
+    workflow.add_edge([NODE_NEWS, NODE_FINANCIAL, NODE_MARKET, NODE_QDRANT, NODE_MEMORY], NODE_AGGREGATE)
     workflow.add_edge(NODE_AGGREGATE, END)
 
     return workflow.compile()

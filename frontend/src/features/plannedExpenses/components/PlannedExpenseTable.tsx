@@ -19,7 +19,6 @@ export function PlannedExpenseTable({ plans, onDelete }: PlannedExpenseTableProp
             <th className="pb-2 pr-4 font-medium">Category</th>
             <th className="pb-2 pr-4 font-medium">Description</th>
             <th className="pb-2 pr-4 font-medium">Target Date</th>
-            <th className="pb-2 pr-4 font-medium">Recurring</th>
             <th className="pb-2 font-medium">Amount</th>
             {onDelete && <th className="pb-2 font-medium"></th>}
           </tr>
@@ -30,7 +29,6 @@ export function PlannedExpenseTable({ plans, onDelete }: PlannedExpenseTableProp
               <td className="py-2.5 pr-4"><Badge>{p.category}</Badge></td>
               <td className="py-2.5 pr-4">{p.description}</td>
               <td className="py-2.5 pr-4 text-xs text-gray-500">{formatDate(p.target_date)}</td>
-              <td className="py-2.5 pr-4">{p.is_recurring ? 'Yes' : 'No'}</td>
               <td className="py-2.5 font-medium text-yellow-400">{formatCurrency(p.amount)}</td>
               {onDelete && (
                 <td className="py-2.5">

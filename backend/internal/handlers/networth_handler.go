@@ -1,10 +1,12 @@
 package handler
 
 import (
+	"errors"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/services"
 )
 
@@ -37,6 +39,10 @@ func (h *NetworthHandler) RecalculateNetworth(
 		r.Context(),
 		userID,
 	)
+	if errors.Is(err, services.ErrIncompletePortfolioValuation) {
+		http.Error(w, err.Error(), http.StatusServiceUnavailable)
+		return
+	}
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -112,6 +118,10 @@ func (h *NetworthHandler) GetNetworthBreakdown(
 		r.Context(),
 		userID,
 	)
+	if errors.Is(err, pgx.ErrNoRows) {
+		writeJSON(w, http.StatusOK, nil)
+		return
+	}
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return

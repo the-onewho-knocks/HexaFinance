@@ -8,7 +8,7 @@ import { EXPENSE_CATEGORIES } from '../../../lib/constants'
 interface AddExpenseModalProps {
   open: boolean
   onClose: () => void
-  onAdd: (data: { category: string; amount: number; description: string; date: string }) => void
+  onAdd: (data: { category: string; amount: number; description: string; date: string }) => Promise<boolean>
 }
 
 export function AddExpenseModal({ open, onClose, onAdd }: AddExpenseModalProps) {
@@ -16,10 +16,15 @@ export function AddExpenseModal({ open, onClose, onAdd }: AddExpenseModalProps) 
   const [amount, setAmount] = useState('')
   const [description, setDescription] = useState('')
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [saving, setSaving] = useState(false)
+
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (amount && description) {
-      onAdd({ category, amount: +amount, description, date: new Date().toISOString() })
+    if (!saving && Number(amount) > 0 && description.trim()) {
+      setSaving(true)
+      const saved = await onAdd({ category, amount: +amount, description, date: new Date().toISOString() })
+      setSaving(false)
+      if (!saved) return
       setAmount('')
       setDescription('')
       onClose()
@@ -30,11 +35,11 @@ export function AddExpenseModal({ open, onClose, onAdd }: AddExpenseModalProps) 
     <Modal open={open} onClose={onClose} title="Add Expense">
       <form onSubmit={handleSubmit} className="space-y-4">
         <Select label="Category" options={EXPENSE_CATEGORIES.map((c) => ({ value: c, label: c }))} value={category} onChange={(e) => setCategory(e.target.value)} />
-        <Input label="Amount" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" min={0} step={0.01} />
+        <Input label="Amount" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" min={0.01} step={0.01} />
         <Input label="Description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What was it for?" />
         <div className="flex justify-end gap-3">
           <Button variant="secondary" type="button" onClick={onClose}>Cancel</Button>
-          <Button type="submit" disabled={!amount || !description}>Add</Button>
+          <Button type="submit" disabled={saving || !(Number(amount) > 0) || !description.trim()}>Add</Button>
         </div>
       </form>
     </Modal>

@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/google/uuid"
@@ -9,6 +10,8 @@ import (
 	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/models"
 	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/repositories/interfaces"
 )
+
+var ErrIncompletePortfolioValuation = errors.New("cannot save net worth until every holding has a quote")
 
 type NetworthService struct {
 	networthRepo interfaces.NetworthRepository
@@ -31,9 +34,10 @@ func NewNetworthService(
 	}
 }
 
-func (s *NetworthService) RecalculateNetworth(
+func (s *NetworthService) currentNetworth(
 	ctx context.Context,
 	userID uuid.UUID,
+	requireCompleteValuation bool,
 ) (*models.NetWorthBreakdown, error) {
 
 	user, err := s.userRepo.GetUserByID(userID)
@@ -43,10 +47,12 @@ func (s *NetworthService) RecalculateNetworth(
 
 	cash := decimal.NewFromFloat(user.Fake_Balance)
 
-	portfolioValue, totalInvested, err :=
-		s.portfolioSvc.GetPortfolioMetrics(ctx, userID)
+	portfolioValue, totalInvested, complete, err := s.portfolioSvc.portfolioMetrics(userID)
 	if err != nil {
 		return nil, err
+	}
+	if requireCompleteValuation && !complete {
+		return nil, ErrIncompletePortfolioValuation
 	}
 
 	totalExpenses, err :=
@@ -61,7 +67,7 @@ func (s *NetworthService) RecalculateNetworth(
 
 	now := time.Now().UTC()
 
-	breakdown := &models.NetWorthBreakdown{
+	return &models.NetWorthBreakdown{
 		UserID:          userID,
 		PortfolioValue:  portfolioValue,
 		CashBalance:     cash,
@@ -69,6 +75,13 @@ func (s *NetworthService) RecalculateNetworth(
 		TotalInvested:   totalInvested,
 		CurrentNetWorth: current,
 		UpdatedAt:       now,
+	}, nil
+}
+
+func (s *NetworthService) RecalculateNetworth(ctx context.Context, userID uuid.UUID) (*models.NetWorthBreakdown, error) {
+	breakdown, err := s.currentNetworth(ctx, userID, true)
+	if err != nil {
+		return nil, err
 	}
 
 	if err := s.networthRepo.SaveBreakdown(breakdown); err != nil {
@@ -77,15 +90,15 @@ func (s *NetworthService) RecalculateNetworth(
 
 	if err := s.networthRepo.SaveNetworth(&models.Networth{
 		UserID: userID,
-		Total:  current.InexactFloat64(),
+		Total:  breakdown.CurrentNetWorth.InexactFloat64(),
 	}); err != nil {
 		return nil, err
 	}
 
 	if err := s.networthRepo.SaveNetWorthHistory(&models.NetWorthHistory{
 		UserID:    userID,
-		NetWorth:  current,
-		Timestamp: now,
+		NetWorth:  breakdown.CurrentNetWorth,
+		Timestamp: breakdown.UpdatedAt,
 	}); err != nil {
 		return nil, err
 	}

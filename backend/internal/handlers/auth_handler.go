@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 
+	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/models"
 	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/services"
 	"github.com/the-onewho-knocks/finance-Simulation/backend/pkg/utils"
 )
@@ -21,58 +22,57 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		Email    string `json:"email"`
 		Password string `json:"password"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, `{"error":"invalid request"}`, http.StatusBadRequest)
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&req); err != nil || req.Email == "" || req.Password == "" {
+		http.Error(w, "email and password required", http.StatusBadRequest)
 		return
 	}
-	if req.Email == "" || req.Password == "" {
-		http.Error(w, `{"error":"email and password required"}`, http.StatusBadRequest)
-		return
-	}
-
-	result, err := h.authService.Login(r.Context(), req.Email, req.Password)
+	user, err := h.authService.Login(r.Context(), req.Email, req.Password)
 	if err != nil {
-		http.Error(w, `{"error":"`+err.Error()+`"}`, http.StatusUnauthorized)
+		http.Error(w, "invalid credentials", http.StatusUnauthorized)
 		return
 	}
+	writeSession(w, http.StatusOK, user)
+}
 
-	token, err := utils.GenerateToken(result.UserID, result.Email, result.IsAdmin)
+func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Name     string `json:"name"`
+		Email    string `json:"email"`
+		Password string `json:"password"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&req); err != nil {
+		http.Error(w, "invalid request", http.StatusBadRequest)
+		return
+	}
+	user, err := h.authService.Register(r.Context(), req.Email, req.Name, req.Password)
 	if err != nil {
-		http.Error(w, `{"error":"token error"}`, http.StatusInternalServerError)
+		http.Error(w, "could not create account", http.StatusBadRequest)
 		return
 	}
-
-	json.NewEncoder(w).Encode(map[string]any{"token": token, "user": result})
+	writeSession(w, http.StatusCreated, user)
 }
 
 func (h *AuthHandler) GoogleLogin(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		IDToken string `json:"id_token"`
 	}
-
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16384)).Decode(&req); err != nil {
 		http.Error(w, "invalid request", http.StatusBadRequest)
 		return
 	}
-
-	result, err := h.authService.GoogleLogin(r.Context(), req.IDToken)
+	user, err := h.authService.GoogleLogin(r.Context(), req.IDToken)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusUnauthorized)
 		return
 	}
+	writeSession(w, http.StatusOK, user)
+}
 
-	token, err := utils.GenerateToken(
-		result.UserID,
-		result.Email,
-		result.IsAdmin,
-	)
+func writeSession(w http.ResponseWriter, status int, user *models.User) {
+	token, err := utils.GenerateToken(user.ID, user.Email, user.IsAdmin)
 	if err != nil {
-		http.Error(w, "token error", http.StatusInternalServerError)
+		http.Error(w, "could not issue session", http.StatusInternalServerError)
 		return
 	}
-
-	json.NewEncoder(w).Encode(map[string]any{
-		"token": token,
-		"user":  result,
-	})
+	writeJSON(w, status, map[string]any{"token": token, "user": user})
 }

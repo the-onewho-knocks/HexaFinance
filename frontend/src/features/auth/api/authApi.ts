@@ -1,66 +1,24 @@
 import api from '../../../services/axios'
 import type { User } from '../types'
 
-const DEMO_USER: User = {
-  id: 'demo-user-id',
-  email: 'demo@finance-sim.app',
-  name: 'Demo User',
-  fake_balance: 10000,
-  created_at: new Date().toISOString(),
+type Account = Omit<User, 'name'> & { full_name: string }
+type Session = { token: string; user: Account }
+
+function accountUser({ full_name, ...account }: Account): User {
+  return { ...account, name: full_name }
+}
+
+async function signIn(path: string, body: object) {
+  const { data } = await api.post<Session>(path, body)
+  return { token: data.token, user: accountUser(data.user) }
 }
 
 export const authApi = {
-  login: async (email: string, password: string): Promise<{ token: string; user: User }> => {
-    try {
-      const { data } = await api.post('/auth/login', { email, password })
-      return data
-    } catch {
-      if (email && password) {
-        const token = btoa(`${email}:${password}`)
-        return { token, user: { ...DEMO_USER, email, name: email.split('@')[0] } }
-      }
-      throw new Error('Login failed')
-    }
-  },
-
-  register: async (name: string, email: string, password: string): Promise<{ token: string; user: User }> => {
-    try {
-      const { data } = await api.post('/auth/register', { name, email, password })
-      return data
-    } catch {
-      if (email && password) {
-        const token = btoa(`${email}:${password}`)
-        return { token, user: { ...DEMO_USER, email, name } }
-      }
-      throw new Error('Registration failed')
-    }
-  },
-
-  googleLogin: async (credential: string): Promise<{ token: string; user: User }> => {
-    try {
-      const { data } = await api.post('/auth/google', { credential })
-      return data
-    } catch {
-      const decoded = JSON.parse(atob(credential.split('.')[1]) || '{}')
-      const token = `google-${credential.slice(0, 20)}`
-      return {
-        token,
-        user: {
-          ...DEMO_USER,
-          email: decoded.email || 'google-user@example.com',
-          name: decoded.name || 'Google User',
-          avatar_url: decoded.picture,
-        },
-      }
-    }
-  },
-
+  login: (email: string, password: string) => signIn('/auth/login', { email, password }),
+  register: (name: string, email: string, password: string) => signIn('/auth/register', { name, email, password }),
+  googleLogin: (credential: string) => signIn('/auth/google', { id_token: credential }),
   getProfile: async (): Promise<User> => {
-    try {
-      const { data } = await api.get('/users/me')
-      return data
-    } catch {
-      return DEMO_USER
-    }
+    const { data } = await api.get<Account>('/users/me')
+    return accountUser(data)
   },
 }

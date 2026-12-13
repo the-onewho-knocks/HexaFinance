@@ -9,6 +9,8 @@ import (
 	"github.com/google/uuid"
 )
 
+const sessionIssuer = "hexafinance"
+
 type Claims struct {
 	UserID  uuid.UUID `json:"user_id"`
 	Email   string    `json:"email"`
@@ -33,6 +35,7 @@ func GenerateToken(
 		Email:   email,
 		IsAdmin: isAdmin,
 		RegisteredClaims: jwt.RegisteredClaims{
+			Issuer:    sessionIssuer,
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(24 * time.Hour)),
 		},
@@ -57,6 +60,9 @@ func ValidateToken(tokenStr string) (*Claims, error) {
 		func(t *jwt.Token) (interface{}, error) {
 			return []byte(secret), nil
 		},
+		jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}),
+		jwt.WithIssuer(sessionIssuer),
+		jwt.WithExpirationRequired(),
 	)
 
 	if err != nil {

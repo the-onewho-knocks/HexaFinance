@@ -1,48 +1,11 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useQuery as useServerQuery } from '@tanstack/react-query'
 
-interface UseQueryOptions<T> {
-  onSuccess?: (data: T) => void
-  onError?: (error: Error) => void
-  enabled?: boolean
-}
-
-export function useQuery<T>(
-  key: string,
-  fetcher: () => Promise<T>,
-  options?: UseQueryOptions<T>,
-) {
-  const [data, setData] = useState<T | null>(null)
-  const [error, setError] = useState<Error | null>(null)
-  const [loading, setLoading] = useState(false)
-
-  const fetcherRef = useRef(fetcher)
-  const optionsRef = useRef(options)
-  useEffect(() => {
-    fetcherRef.current = fetcher
-    optionsRef.current = options
+export function useQuery<T>(key: string, fetcher: () => Promise<T>, options?: { enabled?: boolean }) {
+  const { data, error, isFetching, refetch } = useServerQuery({
+    queryKey: [key],
+    queryFn: fetcher,
+    enabled: options?.enabled !== false,
   })
 
-  const refetch = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      const result = await fetcherRef.current()
-      setData(result)
-      optionsRef.current?.onSuccess?.(result)
-    } catch (err) {
-      const error = err as Error
-      setError(error)
-      optionsRef.current?.onError?.(error)
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  const enabled = options?.enabled !== false
-
-  useEffect(() => {
-    if (enabled) refetch()
-  }, [key, enabled, refetch])
-
-  return { data, error, loading, refetch }
+  return { data: data ?? null, error, loading: isFetching, refetch }
 }

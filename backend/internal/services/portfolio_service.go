@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"math"
 
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
@@ -39,26 +40,30 @@ func (s *PortfolioService) GetPortfolioMetrics(
 	ctx context.Context,
 	userID uuid.UUID,
 ) (portfolioValue decimal.Decimal, totalInvested decimal.Decimal, err error) {
+	portfolioValue, totalInvested, _, err = s.portfolioMetrics(userID)
+	return
+}
 
+func (s *PortfolioService) portfolioMetrics(userID uuid.UUID) (
+	portfolioValue decimal.Decimal, totalInvested decimal.Decimal, complete bool, err error,
+) {
 	items, err := s.protfolioRepo.GetPortfolio(userID)
 	if err != nil {
-		return decimal.Zero, decimal.Zero, err
+		return decimal.Zero, decimal.Zero, false, err
 	}
 
+	complete = true
 	for _, item := range items {
+		qty := decimal.NewFromInt(int64(item.Quantity))
+		totalInvested = totalInvested.Add(qty.Mul(decimal.NewFromFloat(item.AvgPrice)))
 		price, err := s.stockCache.GetPrice(item.StockSymbol)
-		if err != nil {
+		if err != nil || !(price > 0) || math.IsInf(price, 0) {
+			complete = false
 			continue
 		}
-
-		qty := decimal.NewFromInt(int64(item.Quantity))
-		marketValue := qty.Mul(decimal.NewFromFloat(price))
-		invested := qty.Mul(decimal.NewFromFloat(item.AvgPrice))
-
-		portfolioValue = portfolioValue.Add(marketValue)
-		totalInvested = totalInvested.Add(invested)
+		portfolioValue = portfolioValue.Add(qty.Mul(decimal.NewFromFloat(price)))
 	}
-	return portfolioValue, totalInvested, nil
+	return portfolioValue, totalInvested, complete, nil
 }
 
 func (s *PortfolioService) BuyStock(

@@ -5,6 +5,9 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
+
 	"github.com/the-onewho-knocks/finance-Simulation/backend/pkg/utils"
 )
 
@@ -40,4 +43,27 @@ func Auth(next http.Handler) http.Handler {
 
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
+}
+
+// Owner restricts user-scoped routes to the session owner.
+func Owner(param string) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			id, err := uuid.Parse(chi.URLParam(r, param))
+			if err != nil {
+				http.Error(w, "invalid user ID", http.StatusBadRequest)
+				return
+			}
+			if !Owns(r.Context(), id) {
+				http.Error(w, "access denied", http.StatusForbidden)
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+
+func Owns(ctx context.Context, id uuid.UUID) bool {
+	owner, ok := ctx.Value(UserIDKey).(uuid.UUID)
+	return ok && owner != uuid.Nil && owner == id
 }

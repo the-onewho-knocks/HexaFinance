@@ -1,9 +1,56 @@
 import re
 from collections import defaultdict
+from html import unescape
+from html.parser import HTMLParser
 
 from loguru import logger
 
 from providers.finance.sec_client import SECClient
+
+
+class FilingTextParser(HTMLParser):
+    block_tags = {"div", "p", "li", "br", "tr", "h1", "h2", "h3", "h4", "h5", "h6"}
+    hidden_tags = {"head", "script", "style", "ix:header", "ix:hidden"}
+
+    def __init__(self):
+        super().__init__()
+        self.parts: list[str] = []
+        self.hidden: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.hidden_tags:
+            self.hidden.append(tag)
+        elif not self.hidden and tag in self.block_tags:
+            self.parts.append("\n")
+        elif not self.hidden and tag in {"td", "th"}:
+            self.parts.append(" ")
+
+    def handle_endtag(self, tag):
+        if self.hidden and self.hidden[-1] == tag:
+            self.hidden.pop()
+        elif not self.hidden and tag in self.block_tags:
+            self.parts.append("\n")
+
+    def handle_data(self, data):
+        if not self.hidden:
+            self.parts.append(data)
+
+
+def filing_text(html: str) -> str:
+    parser = FilingTextParser()
+    parser.feed(html)
+    parser.close()
+    return "\n".join(line for raw in "".join(parser.parts).splitlines() if (line := " ".join(raw.split())))
+
+
+def filing_section(text: str, heading: str, next_item: str) -> str:
+    for start in re.finditer(rf"^{heading}[^\S\n]*$", text, re.IGNORECASE | re.MULTILINE):
+        tail = text[start.end():]
+        end = re.search(rf"^Item[ \t]+(?:{next_item})\b", tail, re.IGNORECASE | re.MULTILINE)
+        # Table-of-contents entries have no body between consecutive headings.
+        if end and len(section := tail[:end.start()].strip()) >= 140:
+            return section
+    return ""
 
 
 class SECTool:
@@ -100,47 +147,37 @@ class SECTool:
 
         return result
 
-    def extract_risk_factors(self, html: str) -> list[str]:
-        if not html:
-            return []
-        risks = []
-        patterns = [
-            r"Item\s*1A\.?\s*[Rr]isk\s*[Ff]actors?\s*(.*?)(?=Item\s*1B\b|Item\s*2\b)",
-            r"Item\s*1A\.?\s*[Rr]isk\s*[Ff]actors?\s*(.*?)(?=Item\s*1B\b|Item\s*2\b|<\/div>)",
-        ]
-        for pat in patterns:
-            m = re.search(pat, html, re.DOTALL | re.IGNORECASE)
-            if m:
-                text = self._clean_html(m.group(1))
-                risks = self._split_bullets(text)[:10]
-                break
-
-        # Fallback: keyword-based extraction
-        if not risks:
-            risk_keywords = ["risk", "uncertainty", "adversely", "could materially"]
-            sentences = re.split(r"[.!?]\s+", self._clean_html(html))
-            for s in sentences[:50]:
-                if any(kw in s.lower() for kw in risk_keywords):
-                    risks.append(s.strip()[:200])
-
-        return risks[:10]
-
-    def extract_mda(self, html: str) -> str:
-        if not html:
-            return ""
-        pat = (
-            r"Item\s*7\.?\s*[Mm]anagement['']?s?\s*[Dd]iscussion\s*"
-            r"(.*?)(?=Item\s*7A\b|Item\s*8\b|Item\s*9\b|<\/div>)"
+    def extract_filing_content(self, html: str) -> dict:
+        text = filing_text(html)
+        risks = filing_section(text, r"Item[ \t]+1A\.?\s+Risk\s+Factors", "1B|1C|2")
+        paragraphs = risks.splitlines()
+        risk_factors = list(dict.fromkeys(
+            line.lstrip("• ").rstrip(".;") for index, line in enumerate(paragraphs)
+            if 20 <= len(line) <= 230 and (
+                line.startswith("•") or (
+                    index + 1 < len(paragraphs) and len(paragraphs[index + 1]) >= 160
+                    and re.match(r"^(?:We\b|Our\b|The Company[’']s\b)", line)
+                )
+            )
+        ))[:6]
+        management = filing_section(
+            text,
+            r"Item[ \t]+7\.?\s+Management['’]?s?\s+Discussion\s+and\s+Analysis[^\n]*",
+            "7A|8",
         )
-        m = re.search(pat, html, re.DOTALL | re.IGNORECASE)
-        if m:
-            return self._clean_html(m.group(1))[:3000]
-        return ""
+        management_paragraphs = [
+            line for line in management.splitlines()
+            if len(line) >= 100 and not re.match(r"(?i)^(?:the following|this annual report|see item)", line)
+        ]
+        return {
+            "risk_factors": risk_factors,
+            "management": "\n\n".join(management_paragraphs)[:3000],
+            "key_metrics": self._extract_key_metrics(" ".join(text.split())),
+            "material_events": self.extract_material_events(html),
+        }
 
-    def extract_key_metrics_from_10k(self, html: str) -> dict:
-        if not html:
-            return {}
-        text = self._clean_html(html)
+    @staticmethod
+    def _extract_key_metrics(text: str) -> dict:
         metrics = {}
         patterns = {
             "total_revenue": r"(?:total\s+)?revenues?\s*(?:of|:)?\s*\$?([0-9,]+(?:\.[0-9]+)?)\s*(?:million|billion|M|B)",
@@ -191,10 +228,7 @@ class SECTool:
 
     @staticmethod
     def _clean_html(html: str) -> str:
-        text = re.sub(r"<[^>]+>", " ", html)
-        text = re.sub(r"\s+", " ", text)
-        text = re.sub(r"&[a-z]+;", " ", text)
-        return text.strip()
+        return " ".join(unescape(re.sub(r"<[^>]+>", " ", html)).split())
 
     @staticmethod
     def _split_bullets(text: str) -> list[str]:

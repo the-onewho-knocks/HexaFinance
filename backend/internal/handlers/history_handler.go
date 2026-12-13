@@ -27,7 +27,7 @@ func (h *HistoryHandler) GetHistory(w http.ResponseWriter, r *http.Request) {
 		period = "1m"
 	}
 
-	data, err := h.service.GetHistoricalPrices(stock, period)
+	data, err := h.service.GetHistoricalPrices(r.Context(), stock, period)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return

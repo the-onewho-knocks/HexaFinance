@@ -1,30 +1,36 @@
 
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field
 
 class Settings(BaseSettings):
     # LLMs
-    gemini_api_key: str = Field("", env="GEMINI_API_KEY")
-    groq_api_key: str = Field("", env="GROQ_API_KEY")
+    gemini_api_key: str = ""
+    groq_api_key: str = ""
+
+    lmstudio_base_url: str = "http://127.0.0.1:1234/v1"
+    lmstudio_chat_model: str = ""
+    lmstudio_api_key: str = ""
+    lmstudio_timeout_seconds: float = Field(30, gt=0)
 
     # Finance providers
-    finnhub_api_key: str = Field("", env="FINNHUB_API_KEY")
-    fmp_api_key: str = Field("", env="FMP_API_KEY")
-    polygon_api_key: str = Field("", env="POLYGON_API_KEY")
-    sec_api_key: str = Field("", env="SEC_API_KEY")
+    hexafinance_market_api_url: str = "http://127.0.0.1:8081"
+    finnhub_api_key: str = ""
+    fmp_api_key: str = ""
+    polygon_api_key: str = ""
+    sec_api_key: str = ""
 
     # Memory
-    xtrace_api_key: str = Field("", env="XTRACE_API_KEY")
-    xtrace_org_id: str = Field("", env="XTRACE_BASE_URL")
+    xtrace_api_key: str = ""
+    xtrace_org_id: str = ""
 
     # Vector DB
-    qdrant_url: str = Field("http://localhost:6333", env="QDRANT_URL")
-    qdrant_api_key: str = Field("", env="QDRANT_API_KEY")
+    qdrant_url: str = "http://localhost:6333"
+    qdrant_api_key: str = ""
 
     # PostgreSQL
-    database_url: str = Field("", env="DATABASE_URL")
+    database_url: str = ""
     #redis
-    redis_url: str = Field("redis://localhost:6379", env="REDIS_URL")
+    redis_url: str = "redis://localhost:6379"
 
 
     # App
@@ -32,8 +38,6 @@ class Settings(BaseSettings):
     app_port: int = 8000
     debug: bool = False
 
-    class Config:
-        env_file = ".env"
-        extra = "ignore"
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 settings = Settings()

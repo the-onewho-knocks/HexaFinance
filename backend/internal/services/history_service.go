@@ -2,6 +2,8 @@ package services
 
 import (
 	"context"
+	"strings"
+	"time"
 
 	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/cache"
 	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/stockapi"
@@ -23,19 +25,39 @@ func NewHistoryService(
 }
 
 func (s *HistoryService) GetHistoricalPrices(
+	ctx context.Context,
 	stock string,
 	period string,
 ) ([]stockapi.HistoricalPrice, error) {
-
-	ctx := context.Background()
 
 	// 1. Check cache
 	if data, ok := s.cache.GetHistory(ctx, stock, period); ok {
 		return data, nil
 	}
 
-	// 2. Fetch from API
-	data, err := s.api.GetHistoricalPrices(stock, period)
+	var data []stockapi.HistoricalPrice
+	var err error
+	symbol := strings.ToUpper(strings.TrimSpace(stock))
+	if marketSymbol.MatchString(symbol) {
+		switch period {
+		case "max":
+			data, err = stockapi.FullHistory(ctx, symbol)
+			if err != nil {
+				return nil, err
+			}
+		case "1m", "3m", "6m", "1y":
+			months := map[string]int{"1m": 1, "3m": 3, "6m": 6, "1y": 12}
+			data, err = stockapi.NasdaqHistory(ctx, symbol, time.Now().AddDate(0, -months[period], 0))
+		}
+	}
+	if len(data) == 0 {
+		original, originalErr := s.api.GetHistoricalPrices(stock, period)
+		if originalErr == nil {
+			data, err = original, nil
+		} else if err == nil {
+			err = originalErr
+		}
+	}
 	if err != nil {
 		return nil, err
 	}

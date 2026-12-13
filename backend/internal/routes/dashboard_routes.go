@@ -3,6 +3,7 @@ package routes
 import (
 	"github.com/go-chi/chi/v5"
 	handler "github.com/the-onewho-knocks/finance-Simulation/backend/internal/handlers"
+	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/middleware"
 )
 
 func RegisterDashboardRoutes(
@@ -10,6 +11,7 @@ func RegisterDashboardRoutes(
 	h *handler.DashboardHandler,
 ) {
 	r.Route("/dashboard", func(r chi.Router) {
-		r.Get("/{userID}", h.GetDashboard)
+		r.Use(middleware.Auth)
+		r.With(middleware.Owner("userID")).Get("/{userID}", h.GetDashboard)
 	})
 }

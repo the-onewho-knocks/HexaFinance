@@ -1,4 +1,4 @@
-from uuid import uuid4
+from uuid import NAMESPACE_URL, uuid5
 
 from loguru import logger
 
@@ -38,7 +38,7 @@ async def embed_and_index(
     points = []
     for i, (text, vector) in enumerate(zip(chunks, embeddings)):
         points.append({
-            "id": str(uuid4()),
+            "id": str(uuid5(NAMESPACE_URL, f"hexafinance:{symbol}:{form_type}:{i}:{text}")),
             "vector": vector,
             "payload": {
                 "text": text,

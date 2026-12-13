@@ -29,5 +29,6 @@ type HeatmapBlock struct {
 	Name      string  `json:"name"`
 	Value     float64 `json:"value"` // market cap
 	ChangePct float64 `json:"change_pct"`
+	Source    string  `json:"source,omitempty"`
 	Color     string  `json:"color"` // color intensity
 }

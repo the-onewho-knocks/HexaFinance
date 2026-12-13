@@ -1,23 +1,12 @@
 
-import { useState, useEffect } from 'react'
-import axios from 'axios'
 import type { ResearchResponse } from '../types'
 import { Badge } from '../../../components/ui/Badge'
 import { Card, CardTitle } from '../../../components/ui/Card'
 import { Skeleton } from '../../../components/ui/Skeleton'
-import { stockProfileApi } from '../api/stockProfileApi'
 import { formatDate } from '../../../lib/formatDate'
-
-const FINNHUB_BASE = 'https://finnhub.io/api/v1'
-const FINNHUB_KEY =
-  import.meta.env.VITE_FINNHUB_API_KEY ||
-  'd8lbm01r01qtamgttvjgd8lbm01r01qtamgttvk0'
-
-interface NewsImage {
-  image: string
-  headline: string
-  url: string
-}
+import { ResearchCompanyLogo } from './ResearchCompanyLogo'
+import { ResearchCompanyPhotos } from './ResearchCompanyPhotos'
+import { ResearchPriceChart } from './ResearchPriceChart'
 
 interface ResearchReportProps {
   result: ResearchResponse
@@ -116,124 +105,19 @@ function ResearchList({
   )
 }
 
-export function StockImages({ symbol }: { symbol: string }) {
-  const [images, setImages] = useState<NewsImage[]>([])
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    let active = true
-
-    const to = new Date().toISOString().slice(0, 10)
-    const from = new Date(
-      Date.now() - 30 * 86400000
-    ).toISOString().slice(0, 10)
-
-    axios
-      .get(`${FINNHUB_BASE}/company-news`, {
-        params: {
-          symbol,
-          from,
-          to,
-          token: FINNHUB_KEY,
-        },
-      })
-      .then(({ data }) => {
-        if (!active) return
-
-        const withImg = (Array.isArray(data) ? data : [])
-          .filter((article: any) => article.image)
-          .slice(0, 4)
-          .map((article: any) => ({
-            image: article.image,
-            headline: article.headline,
-            url: article.url,
-          }))
-
-        setImages(withImg)
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoading(false)
-      })
-
-    return () => {
-      active = false
-    }
-  }, [symbol])
-
-  if (loading || images.length === 0) return null
-
-  return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-      {images.map((img, i) => (
-        <a
-          key={i}
-          href={img.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group relative overflow-hidden rounded-lg border border-border bg-[#050505] aspect-[16/9]"
-        >
-          <img
-            src={img.image}
-            alt={img.headline}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-            onError={(e) => {
-              ;(e.target as HTMLImageElement).style.display = 'none'
-            }}
-          />
-
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-2 opacity-0 group-hover:opacity-100 transition-opacity">
-            <p className="text-[10px] text-gray-200 line-clamp-2 leading-tight">
-              {img.headline}
-            </p>
-          </div>
-        </a>
-      ))}
-    </div>
-  )
-}
-
 export function ResearchReport({ result }: ResearchReportProps) {
-  const [profile, setProfile] = useState<{
-    logo: string
-    name: string
-  } | null>(null)
-
-  useEffect(() => {
-    let active = true
-
-    stockProfileApi
-      .getProfile(result.symbol)
-      .then((data) => {
-        if (active) setProfile(data)
-      })
-      .catch(() => {})
-
-    return () => {
-      active = false
-    }
-  }, [result.symbol])
-
+  const summaryParagraphs = result.executive_summary.trim().split(/\r?\n\s*\r?\n/).filter(Boolean)
+  const sources = { news: 'news', financial: 'financial statements', market: 'market quotes', sec: 'SEC filings' } as const
+  const unavailable = Object.entries(sources).flatMap(([key, label]) => {
+    const agent = result.agent_outputs?.[key]
+    return agent && typeof agent === 'object' && 'error' in agent && agent.error ? [label] : []
+  })
   return (
-    <div className="space-y-5 animate-fadeIn">
+    <div className="research-report space-y-5 animate-fadeIn">
 
-      {/* Header with logo and images */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-center gap-4">
-          {profile?.logo ? (
-            <img
-              src={profile.logo}
-              alt={result.company_name}
-              className="h-12 w-12 rounded-xl bg-border object-contain p-1.5"
-              onError={(e) => {
-                ;(e.target as HTMLImageElement).style.display = 'none'
-              }}
-            />
-          ) : (
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-border text-sm font-bold text-gray-500">
-              {result.symbol.slice(0, 2)}
-            </div>
-          )}
+      <header className="research-report-head flex flex-wrap items-start justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-4">
+          <ResearchCompanyLogo key={result.symbol} symbol={result.symbol} companyName={result.company_name} />
 
           <div>
             <h2 className="text-xl font-bold text-gray-100">
@@ -242,6 +126,7 @@ export function ResearchReport({ result }: ResearchReportProps) {
 
             <p className="text-sm text-gray-500">
               {result.symbol} &middot; {formatDate(result.created_at)}
+              {result.analysis_model ? ` · Model ${result.analysis_model}` : ' · Rule-based analysis'}
             </p>
           </div>
         </div>
@@ -266,24 +151,33 @@ export function ResearchReport({ result }: ResearchReportProps) {
             {result.recommendation}
           </Badge>
         </div>
-      </div>
+      </header>
 
-      {/* Recent stock images */}
-      <StockImages symbol={result.symbol} />
+      <nav className="research-jumps" aria-label="Report sections">
+        <a href="#research-summary">Overview</a><a href="#research-findings">Findings</a>
+        {result.sources?.length > 0 && <a href="#research-sources">Sources ({result.sources.length})</a>}
+      </nav>
+      {unavailable.length > 0 && (
+        <p className="rounded-lg border border-amber-900/60 bg-amber-950/30 px-4 py-3 text-sm text-amber-200" role="status">
+          This report has limited coverage. Unavailable sources include {new Intl.ListFormat('en-US').format(unavailable)}.
+        </p>
+      )}
 
       {/* Executive Summary */}
-      <Card>
+      <Card id="research-summary" className="scroll-mt-24">
         <CardTitle className="text-base">
           Executive Summary
         </CardTitle>
-
-        <p className="mt-3 text-sm text-gray-300 leading-relaxed">
-          {result.executive_summary || 'No summary available.'}
-        </p>
+        <div className="mt-3 max-w-3xl space-y-3 text-sm leading-relaxed text-gray-300 sm:text-base">
+          {summaryParagraphs.length ? summaryParagraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)
+            : <p>No summary available.</p>}
+        </div>
       </Card>
 
+      <ResearchPriceChart key={result.symbol} symbol={result.symbol} />
+
       {/* Strengths, Risks, Opportunities, Red Flags */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div id="research-findings" className="grid scroll-mt-24 grid-cols-1 gap-4 sm:grid-cols-2">
 
         <Card className="border-green-900/30">
           <CardTitle className="text-sm text-green-400">
@@ -374,21 +268,21 @@ export function ResearchReport({ result }: ResearchReportProps) {
 
       {/* Sources */}
       {result.sources && result.sources.length > 0 && (
-        <Card>
+        <Card id="research-sources" className="scroll-mt-24">
           <CardTitle>Sources</CardTitle>
 
           <div className="mt-3 flex flex-wrap gap-2">
-            {result.sources.map((s, i) => (
-              <span
-                key={i}
-                className="rounded-md bg-border px-2.5 py-1 text-xs text-gray-400"
-              >
-                {s.type}
-              </span>
-            ))}
+            {result.sources.map((source, index) => {
+              const className = 'rounded-md bg-border px-2.5 py-1 text-xs text-gray-300'
+              return source.url && /^https?:\/\//i.test(source.url)
+                ? <a key={index} className={`${className} hover:text-accent-light hover:underline`} href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>
+                : <span key={index} className={className}>{source.title}</span>
+            })}
           </div>
         </Card>
       )}
+
+      <ResearchCompanyPhotos key={`${result.symbol}:${result.company_name}`} symbol={result.symbol} companyName={result.company_name} />
 
     </div>
   )
@@ -398,7 +292,7 @@ export function ResearchReportSkeleton() {
   return (
     <div className="space-y-5">
 
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-4">
           <Skeleton className="h-12 w-12 rounded-xl" />
 

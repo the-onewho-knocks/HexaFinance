@@ -38,6 +38,11 @@ class MarketAgent:
             low = quote.get("l", 0)
             previous_close = quote.get("pc", 0)
 
+        elif quote_source == "market_feed":
+            current_price = quote["price"]
+            percent_change = quote["change"]
+            high = low = previous_close = None
+
         # Polygon previous-close format
         elif quote_source == "polygon_previous_close":
             results = quote.get("results", [])
@@ -63,6 +68,7 @@ class MarketAgent:
             "market_cap": profile.get("marketCapitalization"),
             "exchange": profile.get("exchange"),
             "quote_source": quote_source,
+            "quote_provider": quote.get("provider"),
             "is_live_quote": quote_source == "finnhub",
         }
 
@@ -77,6 +83,9 @@ class MarketAgent:
                 f"{company_name} ({symbol}): ${current_price} "
                 f"({percent_change:+.2f}% today)"
             )
+        elif quote_source == "market_feed":
+            change = f" ({percent_change:+.2f}% reported daily change)" if percent_change is not None else ""
+            summary = f"{company_name} ({symbol}): ${current_price:,.2f}{change}. Source: {quote['provider']}."
         else:
             summary = (
                 f"{company_name} ({symbol}): "
@@ -87,5 +96,5 @@ class MarketAgent:
             "market_summary": summary,
             "key_metrics": key_metrics,
             "source": quote_source,
-            "error": None,
+            "error": raw.get("quote_error"),
         }

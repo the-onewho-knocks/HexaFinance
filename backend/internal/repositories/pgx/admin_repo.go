@@ -24,7 +24,7 @@ func (r *AdminRepositoryPGX) GetDB() *pgxpool.Pool {
 
 func (r *AdminRepositoryPGX) GetAllUsers() ([]models.User, error) {
 	ctx := context.Background()
-	query := `SELECT id, email, full_name, avatar_url, google_id, created_at, updated_at FROM users ORDER BY created_at DESC`
+	query := `SELECT id, email, full_name, COALESCE(avatar_url, ''), fake_balance, is_admin, created_at, updated_at FROM users ORDER BY created_at DESC`
 	rows, err := r.db.Query(ctx, query)
 	if err != nil {
 		return nil, err
@@ -37,7 +37,7 @@ func (r *AdminRepositoryPGX) GetAllUsers() ([]models.User, error) {
 		var id uuid.UUID
 		var created time.Time
 		var updated time.Time
-		if err := rows.Scan(&id, &u.Email, &u.FullName, &u.AvatarURL, &u.GoogleID, &created, &updated); err != nil {
+		if err := rows.Scan(&id, &u.Email, &u.FullName, &u.AvatarURL, &u.Fake_Balance, &u.IsAdmin, &created, &updated); err != nil {
 			return nil, err
 		}
 		u.ID = id
@@ -45,7 +45,7 @@ func (r *AdminRepositoryPGX) GetAllUsers() ([]models.User, error) {
 		u.UpdatedAt = updated
 		res = append(res, u)
 	}
-	return res, nil
+	return res, rows.Err()
 }
 
 func (r *AdminRepositoryPGX) DeleteUser(id uuid.UUID) error {
@@ -80,5 +80,5 @@ func (r *AdminRepositoryPGX) GetUserPortfolio(userID uuid.UUID) ([]models.Portfo
 		it.UpdatedAt = updated
 		res = append(res, it)
 	}
-	return res, nil
+	return res, rows.Err()
 }

@@ -14,6 +14,7 @@ func RegisterAuthRoutes(r chi.Router, authHandler *handler.AuthHandler) {
 		// POST /auth/login
 		// Body: { "email": "...", "password": "..." }
 		r.Post("/login", authHandler.Login)
+		r.Post("/register", authHandler.Register)
 
 		// POST /auth/google
 		// Body: { "id_token": "<google-id-token>" }

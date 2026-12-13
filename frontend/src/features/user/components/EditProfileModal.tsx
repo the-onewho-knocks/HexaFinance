@@ -13,7 +13,7 @@ interface EditProfileModalProps {
 export function EditProfileModal({ open, onClose, onSave, currentName }: EditProfileModalProps) {
   const [name, setName] = useState(currentName)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (name.trim()) {
       onSave({ name })

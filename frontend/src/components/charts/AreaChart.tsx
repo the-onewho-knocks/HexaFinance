@@ -13,10 +13,10 @@ export function AreaChart({ data, color = '#22c55e', height = 300 }: AreaChartPr
   useEffect(() => {
     if (!containerRef.current) return
     const chart = createChart(containerRef.current, {
-      height,
+      height, autoSize: true,
       layout: { background: { color: '#0d0d0d' }, textColor: '#9ca3af' },
       grid: { vertLines: { color: '#1f1f1f' }, horzLines: { color: '#1f1f1f' } },
-      timeScale: { borderColor: '#1f1f1f' },
+      timeScale: { minBarSpacing: 0.001, borderColor: '#1f1f1f' },
       rightPriceScale: { borderColor: '#1f1f1f' },
       crosshair: { mode: 0 },
     })
@@ -33,5 +33,5 @@ export function AreaChart({ data, color = '#22c55e', height = 300 }: AreaChartPr
     return () => chart.remove()
   }, [data, height, color])
 
-  return <div ref={containerRef} className="w-full" />
+  return <div ref={containerRef} className="w-full" style={{ height }} />
 }
