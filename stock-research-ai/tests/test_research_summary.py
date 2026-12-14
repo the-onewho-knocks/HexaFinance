@@ -1,5 +1,6 @@
 from agents.report_summary import build_executive_summary
-from tools.sec_tool import SECTool
+from agents.sec_agent import SECAgent
+from tools.sec_tool import SECTool, annual_report_exhibit_name
 
 
 def test_filing_extraction_reads_the_body_and_decodes_entities():
@@ -35,3 +36,34 @@ def test_summary_explains_the_numbers_and_keeps_unrelated_headlines_out():
     assert "pressure from competitors" in summary
     assert "Amazon opens a new warehouse" in summary
     assert "Crypto markets" not in summary
+
+
+def test_linked_annual_report_uses_same_accession_and_recovers_findings():
+    primary = """
+    <div>Item 1A. Risk Factors</div>
+    <div>The information required by this Item is set forth in the Annual Report under “MD&amp;A – Risk Factors,” which portion is incorporated herein by reference.</div>
+    <div>Item 1B. Unresolved Staff Comments</div>
+    <table><tr><td>13.1</td><td>Annual Report to Shareholders</td>
+    <td><a href="https://example.com/annual.htm">External copy</a>
+    <a href="../annual.htm">Wrong accession</a><a href="annual.htm">Filed herewith</a></td></tr></table>
+    """
+    exhibit = """
+    <div>Management’s Discussion and Analysis of Financial Condition and Results of Operations</div>
+    <div>Fee revenue increased 6%, primarily reflecting net new business and higher client activity in the U.S. market. Higher market values also contributed to these results.</div>
+    <div>Risk Factors</div>
+    <div>The bank describes material risks that may affect its operations, financial condition, or results. These risks can arise together and may be more severe when they do.</div>
+    <div>•Unauthorized access to company or customer data could disrupt operations.</div>
+    <div>Forward-looking Statements</div>
+    """
+    tool = SECTool()
+    parsed_primary = tool.extract_filing_content(primary)
+    assert parsed_primary["references_annual_report"]
+    assert not parsed_primary["risk_disclosures_read"]
+    assert annual_report_exhibit_name(primary) == "annual.htm"
+    parsed_exhibit = tool.extract_filing_content(exhibit, is_exhibit=True)
+    assert parsed_exhibit["risk_disclosures_read"]
+    assert parsed_exhibit["management_discussion_read"]
+    insights = SECAgent()._deterministic_insights(parsed_exhibit["risk_factors"], parsed_exhibit["management"], [], [], {})
+    assert insights["risk_factors"] == ["Unauthorized access to company or customer data could disrupt operations"]
+    assert "U.S. market." in insights["opportunities"][0]
+    assert insights["red_flags"] == []

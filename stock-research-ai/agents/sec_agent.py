@@ -24,6 +24,17 @@ class SECAgent:
         insider_trades = filings_result.get("insider_trades", [])
 
         filing = self._tool.extract_filing_content(html)
+        sources = self._build_sources(filings_result)
+        if filing["references_annual_report"]:
+            exhibit = await self._tool.get_annual_report_exhibit(filings_result)
+            if exhibit:
+                exhibit_html, exhibit_url = exhibit
+                supplement = self._tool.extract_filing_content(exhibit_html, is_exhibit=True)
+                if supplement["risk_disclosures_read"] or supplement["management_discussion_read"]:
+                    sources.append({"type": "sec", "title": "Annual report exhibit (SEC)", "url": exhibit_url})
+                    for key in ("risk_factors", "management", "risk_disclosures_read", "management_discussion_read"):
+                        filing[key] = filing[key] or supplement[key]
+
         risk_factors = filing["risk_factors"]
         mda_text = filing["management"]
         key_metrics = filing["key_metrics"]
@@ -45,8 +56,6 @@ class SECAgent:
             insights, insider_trades,
         )
 
-        sources = self._build_sources(filings_result)
-
         return {
             "sec_summary": sec_summary,
             "risk_factors": insights.get("risk_factors", risk_factors),
@@ -64,6 +73,8 @@ class SECAgent:
             "source": "sec",
             "sources": sources,
             "annual_filing_read": bool(html),
+            "risk_disclosures_read": filing["risk_disclosures_read"],
+            "management_discussion_read": filing["management_discussion_read"],
             "error": filings_result.get("error"),
         }
 
@@ -127,13 +138,20 @@ class SECAgent:
                 red_flags.append(rf)
 
         # Opportunities from MD&A
-        opp_keywords = ["growth", "opportunity", "expansion",
-                        "new market", "investment"]
+        # Use concrete developments management described, rather than general forward-looking boilerplate.
+        growth_driver = re.compile(
+            r"\b(?:net new business|higher client activity|higher customer demand|"
+            r"new markets|expansion into|(?:revenue|sales|interest income) (?:increased|grew))\b",
+            re.IGNORECASE,
+        )
         if mda_text:
-            sentences = re.split(r"[.!?]\s+", mda_text)
-            for s in sentences:
-                if any(kw in s.lower() for kw in opp_keywords):
-                    opportunities.append(s.strip()[:200])
+            sentences = re.split(r"(?<!\b[A-Za-z]\.[A-Za-z]\.)(?<=[.!?])\s+|\n+", mda_text)
+            for sentence in sentences:
+                sentence = sentence.strip("• ")
+                if 45 <= len(sentence) <= 320 and growth_driver.search(sentence):
+                    opportunities.append(sentence)
+                    if len(opportunities) == 3:
+                        break
             growth_sentences = [s for s in sentences
                                 if "growth" in s.lower() or "increase" in s.lower()]
             growth_trends = growth_sentences[:3]
@@ -182,6 +200,8 @@ class SECAgent:
                 "source": "sec",
                 "sources": [],
                 "annual_filing_read": False,
+                "risk_disclosures_read": False,
+                "management_discussion_read": False,
                 "error": raw.get("error"),
             }
 
@@ -220,6 +240,8 @@ class SECAgent:
             "source": "sec",
             "sources": sources,
             "annual_filing_read": False,
+            "risk_disclosures_read": False,
+            "management_discussion_read": False,
             "error": raw.get("error"),
         }
 

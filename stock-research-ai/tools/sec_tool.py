@@ -1,3 +1,4 @@
+import asyncio
 import re
 from collections import defaultdict
 from html import unescape
@@ -5,7 +6,7 @@ from html.parser import HTMLParser
 
 from loguru import logger
 
-from providers.finance.sec_client import SECClient
+from providers.finance.sec_client import ARCHIVES, SECClient
 
 
 class FilingTextParser(HTMLParser):
@@ -43,14 +44,29 @@ def filing_text(html: str) -> str:
     return "\n".join(line for raw in "".join(parser.parts).splitlines() if (line := " ".join(raw.split())))
 
 
-def filing_section(text: str, heading: str, next_item: str) -> str:
+def filing_section(text: str, heading: str, next_heading: str) -> str:
     for start in re.finditer(rf"^{heading}[^\S\n]*$", text, re.IGNORECASE | re.MULTILINE):
         tail = text[start.end():]
-        end = re.search(rf"^Item[ \t]+(?:{next_item})\b", tail, re.IGNORECASE | re.MULTILINE)
+        end = re.search(rf"^(?:{next_heading})\b", tail, re.IGNORECASE | re.MULTILINE)
         # Table-of-contents entries have no body between consecutive headings.
-        if end and len(section := tail[:end.start()].strip()) >= 140:
-            return section
+        if end:
+            section = tail[:end.start()].strip()
+            if any(len(line) >= 140 for line in section.splitlines()):
+                return section
     return ""
+
+
+def annual_report_exhibit_name(html: str) -> str | None:
+    for row in re.findall(r"<tr\b[^>]*>.*?</tr\s*>", html, re.IGNORECASE | re.DOTALL):
+        if "annual report" not in row.lower():
+            continue
+        if not re.match(r"^13(?:\.\d+)?\s", filing_text(row)):
+            continue
+        for href in re.findall(r"""\bhref\s*=\s*["']([^"']+)["']""", row, re.IGNORECASE):
+            # Only open a document within the same filing accession.
+            if re.fullmatch(r"[a-z0-9][a-z0-9_.-]*\.html?", href, re.IGNORECASE):
+                return href
+    return None
 
 
 class SECTool:
@@ -147,31 +163,66 @@ class SECTool:
 
         return result
 
-    def extract_filing_content(self, html: str) -> dict:
+    async def get_annual_report_exhibit(self, filings: dict) -> tuple[str, str] | None:
+        doc = annual_report_exhibit_name(filings["latest_10k_html"])
+        annual = filings["filings_by_type"].get("10-K", [])
+        if not doc or not annual:
+            return None
+        accession = annual[0]["accession_number"].replace("-", "")
+        cik = filings["cik"]
+        try:
+            async with asyncio.timeout(12):
+                html = await self._client.get_filing_html(cik, accession, doc)
+        except Exception as exc:
+            logger.warning("SEC annual report exhibit unavailable for {}: {}", filings["symbol"], type(exc).__name__)
+            return None
+        return html, ARCHIVES.format(cik=int(cik), accession=accession, primary_doc=doc)
+
+    def extract_filing_content(self, html: str, *, is_exhibit: bool = False) -> dict:
         text = filing_text(html)
-        risks = filing_section(text, r"Item[ \t]+1A\.?\s+Risk\s+Factors", "1B|1C|2")
-        paragraphs = risks.splitlines()
-        risk_factors = list(dict.fromkeys(
-            line.lstrip("• ").rstrip(".;") for index, line in enumerate(paragraphs)
-            if 20 <= len(line) <= 230 and (
-                line.startswith("•") or (
-                    index + 1 < len(paragraphs) and len(paragraphs[index + 1]) >= 160
-                    and re.match(r"^(?:We\b|Our\b|The Company[’']s\b)", line)
-                )
-            )
-        ))[:6]
+        item = r"Item[ \t]+"
+        risk_heading = r"Risk\s+Factors"
+        management_heading = r"Management['’]?s?\s+Discussion\s+and\s+Analysis[^\n]*"
+        risks = filing_section(
+            text,
+            risk_heading if is_exhibit else rf"{item}1A\.?\s+{risk_heading}",
+            r"Forward[- ]looking Statements|Consolidated Financial Statements" if is_exhibit else rf"{item}(?:1B|1C|2)",
+        )
         management = filing_section(
             text,
-            r"Item[ \t]+7\.?\s+Management['’]?s?\s+Discussion\s+and\s+Analysis[^\n]*",
-            "7A|8",
+            management_heading if is_exhibit else rf"{item}7\.?\s+{management_heading}",
+            r"Risk Management|Risk Factors|Consolidated Financial Statements" if is_exhibit else rf"{item}(?:7A|8)",
         )
+        reference = r"incorporated (?:herein )?by reference"
+        risk_reference = len(risks) < 1000 and bool(re.search(reference, risks, re.I))
+        management_reference = len(management) < 1000 and bool(re.search(reference, management, re.I))
+        risks = "" if risk_reference else risks
+        management = "" if management_reference else management
+        paragraphs = risks.splitlines()
+        risk_factors = []
+        for index, line in enumerate(paragraphs):
+            following = paragraphs[index + 1] if index + 1 < len(paragraphs) else ""
+            if line == "•":
+                line = f"•{following}"
+            if 20 <= len(line) <= 230 and (
+                line.startswith("•") or (
+                    re.match(r"^(?:We\b|Our\b|The Company[’']s\b)", line)
+                    and (len(following) >= 160 or re.search(r"\b(?:could|may|risks?|competition)\b", line, re.I))
+                )
+            ):
+                risk_factors.append(line.lstrip("• ").rstrip(".;"))
         management_paragraphs = [
             line for line in management.splitlines()
-            if len(line) >= 100 and not re.match(r"(?i)^(?:the following|this annual report|see item)", line)
+            if len(line) >= 100 and not re.match(
+                r"(?i)^(?:the following|this annual report|in this annual report|see item)", line,
+            )
         ]
         return {
-            "risk_factors": risk_factors,
-            "management": "\n\n".join(management_paragraphs)[:3000],
+            "risk_factors": list(dict.fromkeys(risk_factors))[:6],
+            "management": "\n\n".join(management_paragraphs)[:6000],
+            "risk_disclosures_read": bool(risks),
+            "management_discussion_read": bool(management_paragraphs),
+            "references_annual_report": risk_reference or management_reference,
             "key_metrics": self._extract_key_metrics(" ".join(text.split())),
             "material_events": self.extract_material_events(html),
         }

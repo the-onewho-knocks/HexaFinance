@@ -193,7 +193,7 @@ class AggregationAgent:
         sec_key_metrics = sec.get("key_metrics", {})
 
         red_flags = list(sec_red_flags)
-        opportunities = list(sec_opportunities)
+        opportunities = [f"{point} (SEC)" if isinstance(point, str) else point for point in sec_opportunities]
 
         confidence = 0.5
 

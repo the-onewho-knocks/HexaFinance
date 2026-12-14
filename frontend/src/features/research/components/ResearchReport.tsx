@@ -54,9 +54,11 @@ function normalizeResearchItem(item: ResearchItem) {
 function ResearchList({
   items,
   color,
+  emptyText,
 }: {
   items?: ResearchItem[]
   color: 'green' | 'red' | 'accent' | 'yellow'
+  emptyText: string
 }) {
   const dotColors = {
     green: 'bg-green-500',
@@ -65,21 +67,21 @@ function ResearchList({
     yellow: 'bg-yellow-500',
   }
 
-  if (!items || items.length === 0) {
+  const points = (items ?? []).flatMap(item => {
+    const point = normalizeResearchItem(item)
+    return point?.point.trim() ? [point] : []
+  })
+  if (!points.length) {
     return (
-      <p className="mt-3 text-sm text-gray-500">
-        No information available.
+      <p className="mt-3 text-sm leading-relaxed text-slate-400">
+        {emptyText}
       </p>
     )
   }
 
   return (
     <ul className="mt-3 space-y-3">
-      {items.map((item, index) => {
-        const normalized = normalizeResearchItem(item)
-
-        if (!normalized) return null
-
+      {points.map((normalized, index) => {
         return (
           <li
             key={index}
@@ -107,6 +109,20 @@ function ResearchList({
 
 export function ResearchReport({ result }: ResearchReportProps) {
   const summaryParagraphs = result.executive_summary.trim().split(/\r?\n\s*\r?\n/).filter(Boolean)
+  const sec = result.agent_outputs?.sec as {
+    annual_filing_read?: boolean
+    risk_disclosures_read?: boolean
+    management_discussion_read?: boolean
+    management_outlook?: string
+    risk_factors?: string[]
+  } | undefined
+  const readRisks = sec?.risk_disclosures_read ?? Boolean(sec?.risk_factors?.length)
+  const readManagement = sec?.management_discussion_read ?? Boolean(sec?.management_outlook)
+  const risksEmpty = sec?.annual_filing_read === false
+    ? 'The full annual filing was unavailable for this report.'
+    : readRisks
+      ? 'The filing was reviewed, but this report could not summarize specific risks from it.'
+      : 'This report could not read the company’s risk disclosures from the available filing text.'
   const sources = { news: 'news', financial: 'financial statements', market: 'market quotes', sec: 'SEC filings' } as const
   const unavailable = Object.entries(sources).flatMap(([key, label]) => {
     const agent = result.agent_outputs?.[key]
@@ -187,6 +203,7 @@ export function ResearchReport({ result }: ResearchReportProps) {
           <ResearchList
             items={result.strengths}
             color="green"
+            emptyText="The sources reviewed did not support a specific strength."
           />
         </Card>
 
@@ -198,6 +215,7 @@ export function ResearchReport({ result }: ResearchReportProps) {
           <ResearchList
             items={result.risks}
             color="red"
+            emptyText={risksEmpty}
           />
         </Card>
 
@@ -209,6 +227,9 @@ export function ResearchReport({ result }: ResearchReportProps) {
           <ResearchList
             items={result.opportunities}
             color="accent"
+            emptyText={readManagement
+              ? 'The management discussion reviewed did not support a specific growth opportunity.'
+              : 'Management’s discussion was unavailable for this report, so growth opportunities could not be assessed.'}
           />
         </Card>
 
@@ -220,6 +241,9 @@ export function ResearchReport({ result }: ResearchReportProps) {
           <ResearchList
             items={result.red_flags}
             color="yellow"
+            emptyText={readRisks
+              ? 'No specific warning signs were identified in the sources reviewed. See Risks for the company’s broader exposures.'
+              : 'Filing coverage was incomplete, so this report could not fully assess warning signs.'}
           />
         </Card>
 
