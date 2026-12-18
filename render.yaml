@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: hexafinance
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: hexafinance-cache
+          property: connectionString
+  - type: keyvalue
+    name: hexafinance-cache
+    plan: free
+    region: singapore
+    ipAllowList: []

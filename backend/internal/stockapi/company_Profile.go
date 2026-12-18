@@ -1,60 +1,33 @@
 package stockapi
 
 import (
-	"encoding/json"
-	"errors"
-	"io"
-	"net/http"
+	"context"
+	"fmt"
 	"net/url"
-	"time"
+	"strings"
 )
 
-type IndianStockClient struct {
-	apiKey string
-	client *http.Client
-}
-
-func NewIndianStockClient(apiKey string) *IndianStockClient {
-	return &IndianStockClient{
-		apiKey: apiKey,
-		client: &http.Client{Timeout: 10 * time.Second},
-	}
-}
-
-// RAW response (no struct)
-func (c *IndianStockClient) GetStockByNameRaw(name string) (json.RawMessage, error) {
-	if name == "" {
-		return nil, errors.New("stock name required")
+func YahooIndianStock(ctx context.Context, name string) (*QuoteResponse, error) {
+	name = strings.TrimSpace(name)
+	symbol := strings.ToUpper(name)
+	if strings.HasSuffix(symbol, ".NS") || strings.HasSuffix(symbol, ".BO") {
+		return yahooQuote(ctx, symbol, "INR")
 	}
 
-	req, err := http.NewRequest(
-		http.MethodGet,
-		"https://indian-stock-exchange-api2.p.rapidapi.com/stock?name="+url.QueryEscape(name),
-		nil,
-	)
-	if err != nil {
+	var search struct {
+		Quotes []struct {
+			Symbol    string
+			QuoteType string
+		}
+	}
+	query := url.Values{"q": {name}, "quotesCount": {"10"}, "newsCount": {"0"}}
+	if err := yahooJSON(ctx, "/v1/finance/search?"+query.Encode(), &search); err != nil {
 		return nil, err
 	}
-
-	req.Header.Set("x-rapidapi-host", "indian-stock-exchange-api2.p.rapidapi.com")
-	req.Header.Set("x-rapidapi-key", c.apiKey)
-
-	resp, err := c.client.Do(req)
-	if err != nil {
-		return nil, err
+	for _, quote := range search.Quotes {
+		if quote.QuoteType == "EQUITY" && (strings.HasSuffix(quote.Symbol, ".NS") || strings.HasSuffix(quote.Symbol, ".BO")) {
+			return yahooQuote(ctx, quote.Symbol, "INR")
+		}
 	}
-	defer resp.Body.Close()
-
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, err
-	}
-
-	// Validate JSON (optional but recommended)
-	var raw json.RawMessage
-	if err := json.Unmarshal(body, &raw); err != nil {
-		return nil, err
-	}
-
-	return raw, nil
+	return nil, fmt.Errorf("Indian stock not found for %q", name)
 }

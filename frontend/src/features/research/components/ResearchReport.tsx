@@ -4,7 +4,7 @@ import { Badge } from '../../../components/ui/Badge'
 import { Card, CardTitle } from '../../../components/ui/Card'
 import { Skeleton } from '../../../components/ui/Skeleton'
 import { formatDate } from '../../../lib/formatDate'
-import { ResearchCompanyLogo } from './ResearchCompanyLogo'
+import { SymbolLogo } from '../../../components/ui/SymbolLogo'
 import { ResearchCompanyPhotos } from './ResearchCompanyPhotos'
 import { ResearchPriceChart } from './ResearchPriceChart'
 
@@ -133,7 +133,7 @@ export function ResearchReport({ result }: ResearchReportProps) {
 
       <header className="research-report-head flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 items-center gap-4">
-          <ResearchCompanyLogo key={result.symbol} symbol={result.symbol} companyName={result.company_name} />
+          <SymbolLogo key={result.symbol} symbol={result.symbol} companyName={result.company_name} />
 
           <div>
             <h2 className="text-xl font-bold text-gray-100">

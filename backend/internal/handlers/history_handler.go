@@ -49,7 +49,7 @@ func (h *HistoryHandler) GetHistoryStats(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	data, err := h.service.GetHistoricalStats(stock, stats)
+	data, err := h.service.GetHistoricalStats(r.Context(), stock, stats)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return

@@ -19,7 +19,7 @@ func NewHeatMapCache(
 ) *HeatmapCache {
 	return &HeatmapCache{
 		client: client,
-		ttl:    5 * time.Second,
+		ttl:    time.Minute,
 	}
 }
 

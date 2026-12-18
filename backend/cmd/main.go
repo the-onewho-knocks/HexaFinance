@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"syscall"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -33,6 +34,12 @@ func main() {
 	}
 	defer dbPool.Close()
 
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	err = dbPool.Ping(ctx)
+	cancel()
+	if err != nil {
+		log.Fatal("PostgreSQL is unreachable")
+	}
 	log.Println("connected to postgreSQL successfully")
 
 	cache.InitializeRedis(cfg)
@@ -76,10 +83,7 @@ func main() {
 	marketService := services.NewMarketService(cfg.RapidAPIKey, marketCache, stockCache)
 	transactionService := services.NewTransactionService(transactionRepo, marketService, networthService)
 
-	heatmapService := services.NewHeatmapService(
-		rapidApiClient,
-		heatmapCache,
-	)
+	heatmapService := services.NewHeatmapService(heatmapCache)
 
 	dashboardService := services.NewDashboardService(networthService, expenseService)
 
@@ -87,11 +91,10 @@ func main() {
 	historyService := services.NewHistoryService(*rapidApiClient, historyCache)
 	historyHandler := handler.NewHistoryHandler(historyService)
 
-	indianStockClient := stockapi.NewIndianStockClient(cfg.RapidAPIKey)
-	indianStockService := services.NewIndianStockService(indianStockClient)
+	indianStockService := services.NewIndianStockService()
 	indianStockHandler := handler.NewIndianStockHandler(indianStockService)
 
-	indicatorService := services.NewIndicatorService(rapidApiClient, cache.NewIndicatorCache(cache.RedisClient))
+	indicatorService := services.NewIndicatorService(cache.NewIndicatorCache(cache.RedisClient))
 	indicatorHandler := handler.NewIndicatorHandler(indicatorService)
 
 	researchHandler := handler.NewResearchHandler(cfg.StockResearchAIURL)
@@ -144,7 +147,7 @@ func main() {
 
 	srv := &http.Server{
 		Addr:    net.JoinHostPort(cfg.AppHost, cfg.AppPort),
-		Handler: r,
+		Handler: webHandler(r, os.Getenv("APP_STATIC_DIR")),
 	}
 
 	go func() {
@@ -155,10 +158,10 @@ func main() {
 	}()
 
 	quit := make(chan os.Signal, 1)
-	signal.Notify(quit, os.Interrupt)
+	signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
 	<-quit
 
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	ctx, cancel = context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	srv.Shutdown(ctx)
 }

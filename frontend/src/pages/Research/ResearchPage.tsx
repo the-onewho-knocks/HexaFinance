@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { FlaskConical, Search } from 'lucide-react'
 import { ResearchReport, ResearchReportSkeleton } from '../../features/research/components/ResearchReport'
-import { ResearchCompanyLogo } from '../../features/research/components/ResearchCompanyLogo'
+import { SymbolLogo } from '../../components/ui/SymbolLogo'
 import { useResearch } from '../../features/research/hooks/useResearch'
 import { useAuth } from '../../features/auth/hooks/useAuth'
 import { Loader } from '../../components/ui/Loader'
@@ -40,7 +40,7 @@ function ResearchWorkspace({owner}: {owner: string}) {
       </select>
     </label>}
     {loading && <div className="research-status flex items-center gap-3">
-      <ResearchCompanyLogo key={symbol} symbol={symbol} />
+      <SymbolLogo key={symbol} symbol={symbol} />
       <p role="status">Preparing the {symbol} research report…</p>
     </div>}
     {error && !loading && <div className="research-error">

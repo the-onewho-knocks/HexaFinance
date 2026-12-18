@@ -407,7 +407,7 @@ Success Response (200)
 
 ## Getting started
 
-The public dashboard starts in **Sample data** mode and runs without backend services. Select **Provider quotes** for prices from the Go API. With the API running, Nasdaq provides a fallback for U.S. quotes, the heatmap, and daily stock history. News falls back to Google News RSS, with CNBC available for broad U.S. market headlines. The provider chart graphs quotes collected during your visit. The longer sample chart ranges use illustrative data.
+The public dashboard starts in **Sample data** mode and runs without backend services. Select **Provider quotes** for prices from the Go API. The API uses Yahoo Finance and Nasdaq as fallbacks for U.S. stock and ETF quotes. The heatmap shows actively traded U.S. stocks from Yahoo Finance. Price history, dividend and split history, quarterly results, SMA, RSI, and Indian stock lookup also work without a RapidAPI key. The Indian stock route returns a quote with its INR currency code. News falls back to Google News RSS, with CNBC available for broad U.S. market headlines. The provider chart graphs quotes collected during your visit. The longer sample chart ranges use illustrative data.
 
 ### Frontend
 
@@ -457,6 +457,14 @@ uvicorn main:app --host 127.0.0.1 --port 8000
 When configured, LM Studio handles SEC summaries and report synthesis. If the local model is unavailable or returns unusable output, research uses the built-in rule-based analysis. Without a local model configured, chat uses Groq or Gemini if their keys are available. Gemini still handles vector embeddings when its key is configured. Without that key, filings and market sources can still inform reports and semantic retrieval is unavailable.
 
 Stock research uses the Go market feed as a fallback for headlines and prices. Set `HEXAFINANCE_MARKET_API_URL` if Python reaches the Go API at an address other than `http://127.0.0.1:8081`. For financial statements, research falls back to SEC annual USD filings. Valuation ratios remain empty when a source does not provide them. Set `STOCK_RESEARCH_AI_URL` on the Go backend to route `/research` to the FastAPI service.
+
+### Render and Neon deployment
+
+1. Create a fresh Neon database. Use its direct TLS connection string in a local shell and apply the three Go migrations above once.
+2. Connect the repository to Render and create a Blueprint from `render.yaml`. Supply the Neon connection string as `DATABASE_URL` when Render prompts for it. The Blueprint generates the session secret and supplies the private Render Key Value URL to both services.
+3. Verify `/health`, open the app's HTTPS URL, register a test account, and test a paper order and stock research. React uses `/api` on the same origin. FastAPI listens on loopback inside the container.
+
+The default deployment uses the rule-based research workflow. It collects market quotes, news, and available SEC financials and filings, then builds a report and stores it in Neon. The report can contain gaps when sources cannot provide a metric. The default configuration requires no model keys. Browser-saved reports remain local to the browser.
 
 ### Checks
 

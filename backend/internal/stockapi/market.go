@@ -73,6 +73,7 @@ type QuoteBody struct {
 	Symbol       string `json:"symbol"`
 	CompanyName  string `json:"companyName"`
 	MarketStatus string `json:"marketStatus"`
+	Currency     string `json:"currency,omitempty"`
 
 	PrimaryData PrimaryData `json:"primaryData"`
 }

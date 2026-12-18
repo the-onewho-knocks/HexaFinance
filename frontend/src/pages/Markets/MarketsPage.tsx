@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Activity, ArrowDownRight, ArrowRight, ArrowUpRight, CircleHelp, Radio, RefreshCw, Search, Sparkles, Star } from 'lucide-react'
+import { SymbolLogo } from '../../components/ui/SymbolLogo'
 import { newsApi } from '../../features/news/api/newsApi'
 import { NewsCard } from '../../features/news/components/NewsCard'
 import { useQuery } from '../../hooks/useQuery'
@@ -97,6 +98,7 @@ export default function MarketsPage() {
           <input type="search" aria-label="Find a symbol or company" value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === 'Escape') setSearch('') }} placeholder="Search stocks, ETFs…" />
           {search.trim() && <div className="market-search-results">
             {matches.length ? matches.map((item) => <button type="button" key={item.symbol} onClick={() => { setSymbol(item.symbol); setSearch('') }}>
+              <SymbolLogo symbol={item.symbol} className="market-stock-mark" decorative />
               <strong>{item.symbol}</strong><span>{item.name}</span><ArrowRight size={14} />
             </button>) : <p>No matching symbols.</p>}
           </div>}
@@ -129,7 +131,10 @@ export default function MarketsPage() {
         {(universe === 'Stocks' ? stocks : indices).map((item) => {
           const value = quote(item)
           return <button type="button" aria-pressed={symbol === item.symbol} className="market-index market-card" key={item.symbol} onClick={() => setSymbol(item.symbol)}>
-            <span className="market-index-top"><span>{item.name}</span><span className="market-symbol-pill">{item.symbol}</span></span>
+            <span className="market-index-top">
+              <span className="market-index-label"><SymbolLogo symbol={item.symbol} className="market-stock-mark" decorative />{item.name}</span>
+              <span className="market-symbol-pill">{item.symbol}</span>
+            </span>
             <span className="market-index-bottom"><strong>{value ? money.format(value.price) : '—'}</strong><Change value={value?.change} /></span>
           </button>
         })}
@@ -140,7 +145,10 @@ export default function MarketsPage() {
         <section className="market-card market-chart" aria-labelledby="market-chart-title">
           <div className="market-chart-heading">
             <div>
-              <span className="market-symbol-pill">{symbol}</span>
+              <div className="market-chart-symbol">
+                <SymbolLogo key={symbol} symbol={symbol} className="market-stock-mark" decorative />
+                <span className="market-symbol-pill">{symbol}</span>
+              </div>
               <h2 id="market-chart-title">{selected.name} {indices.includes(selected) ? 'ETF' : ''}</h2>
               <div className="market-chart-price"><strong>{current ? money.format(current.price) : '—'}</strong><Change value={rangeChange} /><span className="market-muted">{sample ? range === '1D' ? 'session' : range : 'daily change'}</span></div>
             </div>
@@ -166,7 +174,7 @@ export default function MarketsPage() {
             {pinned.map((item) => {
               const value = quote(item)
               return <li key={item.symbol}><button type="button" aria-pressed={symbol === item.symbol} onClick={() => setSymbol(item.symbol)}>
-                <StockMark item={item} />
+                <SymbolLogo symbol={item.symbol} className="market-stock-mark" decorative />
                 <span className="market-company"><strong>{item.symbol}</strong><small>{item.name}</small></span>
                 <span className="market-watch-price"><strong>{value ? money.format(value.price) : '—'}</strong><Change value={value?.change} /></span>
               </button></li>
@@ -187,7 +195,7 @@ export default function MarketsPage() {
               const value = quote(item)
               return <tr key={item.symbol}>
                 <th scope="row"><button type="button" className="market-company-button" onClick={() => setSymbol(item.symbol)} aria-pressed={symbol === item.symbol}>
-                  <StockMark item={item} /><span className="market-company"><strong>{item.symbol}</strong><small>{item.name}</small></span>
+                  <SymbolLogo symbol={item.symbol} className="market-stock-mark" decorative /><span className="market-company"><strong>{item.symbol}</strong><small>{item.name}</small></span>
                 </button></th>
                 <td>{value ? money.format(value.price) : '—'}</td><td><Change value={value?.change} /></td><td>{value?.volume ? compact.format(value.volume) : '—'}</td>
                 <td><button type="button" className="market-icon-button market-star" aria-label={`Watch ${item.symbol}`} aria-pressed={watchlist.includes(item.symbol)} onClick={() => toggleWatch(item.symbol)}><Star size={16} /></button></td>
@@ -223,8 +231,4 @@ export default function MarketsPage() {
       <p className="market-disclaimer"><CircleHelp size={14} /> Prices are in USD. Trading on {APP_NAME} is simulated.</p>
     </div>
   )
-}
-
-function StockMark({ item }: { item: MarketInstrument }) {
-  return <span className="market-stock-mark" style={{ color: item.color, backgroundColor: `${item.color}20` }} aria-hidden="true">{item.symbol.slice(0, 1)}</span>
 }

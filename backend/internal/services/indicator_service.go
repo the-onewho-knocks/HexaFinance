@@ -2,147 +2,117 @@ package services
 
 import (
 	"context"
-	"errors"
 	"fmt"
+	"slices"
+	"strings"
 
 	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/cache"
 	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/stockapi"
 )
 
 type IndicatorService struct {
-	api   stockapi.IndicatorClient
 	cache *cache.IndicatorCache
 }
 
-func NewIndicatorService(
-	api stockapi.IndicatorClient,
-	cache *cache.IndicatorCache,
-) *IndicatorService {
-	return &IndicatorService{
-		api:   api,
-		cache: cache,
-	}
+func NewIndicatorService(cache *cache.IndicatorCache) *IndicatorService {
+	return &IndicatorService{cache: cache}
 }
 
-// ================= SMA =================
-
-func (s *IndicatorService) GetSMA(
-	ctx context.Context,
-	symbol string,
-	interval string,
-	timePeriod int,
-	limit int,
-) ([]stockapi.SMAPoint, error) {
-
-	cacheKey := fmt.Sprintf(
-		"sma:%s:%s:%d:%d",
-		symbol, interval, timePeriod, limit,
-	)
-
-	var cached []stockapi.SMAPoint
-	if ok, _ := s.cache.Get(ctx, cacheKey, &cached); ok {
-		return cached, nil
+func (s *IndicatorService) GetSMA(ctx context.Context, symbol, interval string, period, limit int) ([]stockapi.SMAPoint, error) {
+	symbol = strings.ToUpper(strings.TrimSpace(symbol))
+	if err := validateIndicator(symbol, period, limit); err != nil {
+		return nil, err
 	}
-
-	resp, err := s.api.GetSMA(
-		symbol,
-		interval,
-		"close",
-		timePeriod,
-		limit,
-	)
+	key := fmt.Sprintf("sma:yahoo:%s:%s:%d:%d", symbol, interval, period, limit)
+	var points []stockapi.SMAPoint
+	if ok, _ := s.cache.Get(ctx, key, &points); ok {
+		return points, nil
+	}
+	bars, err := stockapi.YahooIndicatorBars(ctx, symbol, interval)
 	if err != nil {
 		return nil, err
 	}
-
-	if len(resp.Body) == 0 {
-		return nil, errors.New("no SMA data returned")
+	points = smaPoints(bars, period)
+	if len(points) == 0 {
+		return nil, fmt.Errorf("not enough closing prices for SMA")
 	}
-
-	_ = s.cache.Set(ctx, cacheKey, resp.Body)
-	return resp.Body, nil
+	slices.Reverse(points)
+	points = points[:min(limit, len(points))]
+	_ = s.cache.Set(ctx, key, points)
+	return points, nil
 }
 
-// ================= RSI =================
-
-func (s *IndicatorService) GetRSI(
-	ctx context.Context,
-	symbol string,
-	interval string,
-	timePeriod int,
-	limit int,
-) ([]stockapi.RSIPoint, error) {
-
-	cacheKey := fmt.Sprintf(
-		"rsi:%s:%s:%d:%d",
-		symbol, interval, timePeriod, limit,
-	)
-
-	var cached []stockapi.RSIPoint
-	if ok, _ := s.cache.Get(ctx, cacheKey, &cached); ok {
-		return cached, nil
+func (s *IndicatorService) GetRSI(ctx context.Context, symbol, interval string, period, limit int) ([]stockapi.RSIPoint, error) {
+	symbol = strings.ToUpper(strings.TrimSpace(symbol))
+	if err := validateIndicator(symbol, period, limit); err != nil {
+		return nil, err
 	}
-
-	resp, err := s.api.GetRSI(
-		symbol,
-		interval,
-		"close",
-		timePeriod,
-		limit,
-	)
+	key := fmt.Sprintf("rsi:yahoo:%s:%s:%d:%d", symbol, interval, period, limit)
+	var points []stockapi.RSIPoint
+	if ok, _ := s.cache.Get(ctx, key, &points); ok {
+		return points, nil
+	}
+	bars, err := stockapi.YahooIndicatorBars(ctx, symbol, interval)
 	if err != nil {
 		return nil, err
 	}
-
-	if len(resp.Body) == 0 {
-		return nil, errors.New("no RSI data returned")
+	points = rsiPoints(bars, period)
+	if len(points) == 0 {
+		return nil, fmt.Errorf("not enough closing prices for RSI")
 	}
-
-	_ = s.cache.Set(ctx, cacheKey, resp.Body)
-	return resp.Body, nil
+	slices.Reverse(points)
+	points = points[:min(limit, len(points))]
+	_ = s.cache.Set(ctx, key, points)
+	return points, nil
 }
 
-// func (s *IndicatorService) GetSMAAndRSI(
-// 	ctx context.Context,
-// 	symbol string,
-// 	interval string,
-// 	timePeriod int,
-// 	limit int,
-// ) (stockapi.SMAPoint, stockapi.RSIPoint, error) {
+func validateIndicator(symbol string, period, limit int) error {
+	if !marketSymbol.MatchString(symbol) || period < 1 || period > 1000 || limit < 1 || limit > 1000 {
+		return fmt.Errorf("invalid indicator symbol, period, or limit")
+	}
+	return nil
+}
 
-// 	var (
-// 		sma stockapi.SMAPoint
-// 		rsi stockapi.RSIPoint
-// 	)
+func smaPoints(bars []stockapi.PriceBar, period int) []stockapi.SMAPoint {
+	var points []stockapi.SMAPoint
+	var total float64
+	for i, bar := range bars {
+		total += bar.Close
+		if i >= period {
+			total -= bars[i-period].Close
+		}
+		if i+1 >= period {
+			points = append(points, stockapi.SMAPoint{Timestamp: bar.Timestamp, SMA: total / float64(period)})
+		}
+	}
+	return points
+}
 
-// 	errCh := make(chan error, 2)
-// 	wg := sync.WaitGroup{}
-// 	wg.Add(2)
-
-// 	go func() {
-// 		defer wg.Done()
-// 		var err error
-// 		sma, err = s.api.GetSMA(ctx, symbol, interval, timePeriod, limit)
-// 		if err != nil {
-// 			errCh <- err
-// 		}
-// 	}()
-
-// 	go func() {
-// 		defer wg.Done()
-// 		var err error
-// 		rsi, err = s.api.GetRSI(ctx, symbol, interval, timePeriod, limit)
-// 		if err != nil {
-// 			errCh <- err
-// 		}
-// 	}()
-
-// 	wg.Wait()
-// 	close(errCh)
-
-// 	if err := <-errCh; err != nil {
-// 		return nil, nil, err
-// 	}
-
-// 	return sma, rsi, nil
-// }
+func rsiPoints(bars []stockapi.PriceBar, period int) []stockapi.RSIPoint {
+	if len(bars) <= period {
+		return nil
+	}
+	var gain, loss float64
+	for i := 1; i <= period; i++ {
+		change := bars[i].Close - bars[i-1].Close
+		gain += max(change, 0)
+		loss += max(-change, 0)
+	}
+	window := float64(period)
+	gain /= window
+	loss /= window
+	points := make([]stockapi.RSIPoint, 0, len(bars)-period)
+	for i := period; i < len(bars); i++ {
+		if i > period {
+			change := bars[i].Close - bars[i-1].Close
+			gain = (gain*(window-1) + max(change, 0)) / window
+			loss = (loss*(window-1) + max(-change, 0)) / window
+		}
+		value := 50.0
+		if gain+loss > 0 {
+			value = 100 * gain / (gain + loss)
+		}
+		points = append(points, stockapi.RSIPoint{Timestamp: bars[i].Timestamp, RSI: value})
+	}
+	return points
+}

@@ -1,19 +1,17 @@
 package services
 
 import (
-	"encoding/json"
+	"context"
 
 	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/stockapi"
 )
 
-type IndianStockService struct {
-	api *stockapi.IndianStockClient
+type IndianStockService struct{}
+
+func NewIndianStockService() *IndianStockService {
+	return &IndianStockService{}
 }
 
-func NewIndianStockService(api *stockapi.IndianStockClient) *IndianStockService {
-	return &IndianStockService{api: api}
-}
-
-func (s *IndianStockService) GetStockByNameRaw(name string) (json.RawMessage, error) {
-	return s.api.GetStockByNameRaw(name)
+func (s *IndianStockService) GetStockByName(ctx context.Context, name string) (*stockapi.QuoteResponse, error) {
+	return stockapi.YahooIndianStock(ctx, name)
 }

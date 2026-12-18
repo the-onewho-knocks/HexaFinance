@@ -2,6 +2,7 @@ package handler
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/the-onewho-knocks/finance-Simulation/backend/internal/services"
 )
@@ -16,19 +17,17 @@ func NewIndianStockHandler(service *services.IndianStockService) *IndianStockHan
 
 // GET /stocks/indian?name=tata steel
 func (h *IndianStockHandler) GetStockByName(w http.ResponseWriter, r *http.Request) {
-	name := r.URL.Query().Get("name")
-	if name == "" {
+	name := strings.TrimSpace(r.URL.Query().Get("name"))
+	if name == "" || len(name) > 100 {
 		http.Error(w, "name query param required", http.StatusBadRequest)
 		return
 	}
 
-	raw, err := h.service.GetStockByNameRaw(name)
+	quote, err := h.service.GetStockByName(r.Context(), name)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, err.Error(), http.StatusBadGateway)
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	w.Write(raw) //RAW RESPONSE
+	writeJSON(w, http.StatusOK, quote)
 }

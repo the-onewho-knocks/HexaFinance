@@ -12,15 +12,13 @@ import (
 )
 
 type HeatmapService struct {
-	client *stockapi.RapidApiClient
-	cache  *cache.HeatmapCache
+	cache *cache.HeatmapCache
 }
 
 func NewHeatmapService(
-	client *stockapi.RapidApiClient,
 	cache *cache.HeatmapCache,
 ) *HeatmapService {
-	return &HeatmapService{client: client, cache: cache}
+	return &HeatmapService{cache: cache}
 }
 
 func heatmapNumber(value string) (float64, bool) {
@@ -31,21 +29,15 @@ func heatmapNumber(value string) (float64, bool) {
 
 func (s *HeatmapService) GetMarketHeatmap(ctx context.Context, page int) ([]models.HeatmapBlock, error) {
 	var cached []models.HeatmapBlock
-	if ok, _ := s.cache.Get(ctx, page, &cached); ok && len(cached) > 0 && cached[0].Source != "" {
+	if ok, _ := s.cache.Get(ctx, page, &cached); ok && (len(cached) == 0 || cached[0].Source == "Yahoo Finance") {
 		return cached, nil
 	}
 
-	var heatmap []models.HeatmapBlock
-	if response, err := s.client.GetMarketTickersRaw(page); err == nil {
-		heatmap = heatmapBlocks(response.Body, "Configured market provider")
+	tickers, err := stockapi.YahooMarketTickers(ctx, page)
+	if err != nil {
+		return nil, err
 	}
-	if len(heatmap) == 0 {
-		tickers, err := stockapi.NasdaqMarketTickers(ctx, page)
-		if err != nil {
-			return nil, err
-		}
-		heatmap = heatmapBlocks(tickers, "Nasdaq")
-	}
+	heatmap := heatmapBlocks(tickers, "Yahoo Finance")
 
 	_ = s.cache.Set(ctx, page, heatmap)
 	return heatmap, nil

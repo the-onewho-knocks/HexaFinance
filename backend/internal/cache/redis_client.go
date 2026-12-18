@@ -12,11 +12,19 @@ import (
 var RedisClient *redis.Client
 
 func InitializeRedis(cfg *config.Config) {
-	RedisClient = redis.NewClient(&redis.Options{
+	options := &redis.Options{
 		Addr:     cfg.RedisHost,
 		Password: cfg.RedisPassword,
 		DB:       cfg.RedisDB,
-	})
+	}
+	if cfg.RedisURL != "" {
+		var err error
+		options, err = redis.ParseURL(cfg.RedisURL)
+		if err != nil {
+			log.Fatal("invalid Redis connection URL")
+		}
+	}
+	RedisClient = redis.NewClient(options)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()

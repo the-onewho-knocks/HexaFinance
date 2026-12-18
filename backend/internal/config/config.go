@@ -14,6 +14,7 @@ type Config struct {
 	AppPort     string
 
 	RedisHost     string
+	RedisURL      string
 	RedisPassword string
 	RedisDB       int
 
@@ -29,7 +30,7 @@ func LoadConfig() *Config {
 	cfg := &Config{
 		DatabaseURL: getEnv("DATABASE_URL", ""),
 		AppHost:     getEnv("APP_HOST", ""),
-		AppPort:     getEnv("APP_PORT", "8081"),
+		AppPort:     getEnv("APP_PORT", getEnv("PORT", "8081")),
 	}
 
 	if cfg.DatabaseURL == "" {
@@ -38,6 +39,7 @@ func LoadConfig() *Config {
 
 	// Load Redis configuration
 	cfg.RedisHost = getEnv("REDIS_HOST", "localhost:6379")
+	cfg.RedisURL = os.Getenv("REDIS_URL")
 	cfg.RedisPassword = getEnv("REDIS_PASSWORD", "")
 	cfg.RedisDB = parseInt(getEnv("REDIS_DB", "0"))
 
