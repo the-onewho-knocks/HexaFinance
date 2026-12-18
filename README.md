@@ -466,7 +466,7 @@ Stock research uses the Go market feed as a fallback for headlines and prices. S
 
 The default deployment uses the rule-based research workflow. It collects market quotes, news, and available SEC financials and filings, then builds a report and stores it in Neon. The report can contain gaps when sources cannot provide a metric. The default configuration requires no model keys. Browser-saved reports remain local to the browser.
 
-For a portfolio URL that loads independently of the web service, deploy `render.static.yaml` as a separate Render Blueprint. Set `APP_FRONTEND_ORIGIN` on the Go web service to the resulting HTTPS origin, with no trailing slash. The static overview shows sample prices while the live API is starting or unavailable.
+For a portfolio URL that loads independently of the web service, deploy `render.static.yaml` as a separate Render Blueprint. Set `APP_FRONTEND_ORIGIN` on the Go web service to the resulting HTTPS origin, with no trailing slash. The static overview starts with sample prices and switches to provider quotes automatically once they arrive. Visitors can choose to stay in sample mode.
 
 ### Checks
 

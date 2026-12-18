@@ -48,23 +48,35 @@ export default function MarketsPage() {
   const headlines = useQuery('news-SPY', () => newsApi.getMarketNews('SPY'), { enabled: apiReady })
   const [filter, setFilter] = useState<Filter>('Most active')
   const [search, setSearch] = useState('')
-  const [sample, setSample] = useState(true)
+  const [quoteMode, setQuoteMode] = useState<'auto' | 'sample' | 'provider'>(isStaticFrontend ? 'auto' : 'sample')
   const [watchlist, setWatchlist] = useLocalStorage<string[]>('hexa-market-watchlist', ['NVDA', 'AAPL', 'MSFT', 'AMZN', 'TSLA'])
   const [snapshots, setSnapshots] = useState<{ time: string; quotes: Record<string, MarketSnapshotQuote> }[]>([])
   const [quoteStatus, setQuoteStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [refresh, setRefresh] = useState(0)
   const snapshotsQuotes = snapshots.at(-1)?.quotes
   const selected = instruments.find((item) => item.symbol === symbol) ?? indices[0]
+  const wantsProvider = apiReady && quoteMode !== 'sample'
+  const sample = quoteMode === 'sample' || (isStaticFrontend && !snapshotsQuotes?.[symbol])
   const quote = (item: MarketInstrument) => sample ? item : snapshotsQuotes?.[item.symbol]
   const current = quote(selected)
-  const chartData = sample ? sampleHistory(selected, range) : snapshots.flatMap((row) => {
+  const latestPrices = snapshots.flatMap((row) => {
     const price = row.quotes[symbol]?.price
     return price === undefined ? [] : [{ time: row.time, price }]
   })
+  const history = useServerQuery({
+    queryKey: ['overview-daily-closes', symbol],
+    queryFn: ({ signal }) => marketApi.getDailyCloses(symbol, signal),
+    enabled: isStaticFrontend && wantsProvider && latestPrices.length < 2,
+    staleTime: 5 * 60_000,
+  })
+  const hasDailyCloses = isStaticFrontend && latestPrices.length < 2 && (history.data?.length ?? 0) > 1
+  const sampleChart = sample || (isStaticFrontend && latestPrices.length < 2 && !hasDailyCloses)
+  const chartData = sampleChart ? sampleHistory(selected, range) : hasDailyCloses ? history.data! : latestPrices
+  const chartSource = sampleChart ? 'Sample price history' : hasDailyCloses ? 'Daily closes · Past month' : 'Quotes collected during this visit'
   const rangeChange = range === '1D' || !sample ? current?.change : (chartData.at(-1)!.price / chartData[0].price - 1) * 100
 
   useEffect(() => {
-    if (sample) return
+    if (!wantsProvider) return
     const controller = new AbortController()
     marketApi.getPrices(allSymbols, controller.signal).then((rows) => {
       if (controller.signal.aborted) return
@@ -79,7 +91,7 @@ export default function MarketsPage() {
       if (!controller.signal.aborted) setQuoteStatus('error')
     })
     return () => controller.abort()
-  }, [sample, refresh])
+  }, [wantsProvider, refresh])
 
   const matches = search.trim() ? instruments.filter((item) =>
     `${item.symbol} ${item.name}`.toLowerCase().includes(search.trim().toLowerCase()),
@@ -98,6 +110,11 @@ export default function MarketsPage() {
 
   function toggleWatch(ticker: string) {
     setWatchlist(watchlist.includes(ticker) ? watchlist.filter((item) => item !== ticker) : [...watchlist, ticker])
+  }
+
+  function refreshQuotes() {
+    setQuoteStatus('loading')
+    setRefresh((value) => value + 1)
   }
 
   return (
@@ -130,25 +147,25 @@ export default function MarketsPage() {
       <div className="summary-title"><h2 id="summary-heading">Market summary</h2>
         <div className="market-ranges" aria-label="Instrument group" role="group">{(['Index ETFs','Stocks'] as const).map(group => <button key={group} aria-pressed={universe === group} onClick={() => setUniverse(group)}>{group}</button>)}</div>
       </div>
-      {!apiReady && <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <p className="market-muted" role="status">
-          {apiStatus.isError ? 'Live features are temporarily unavailable. You can still explore sample prices.' : 'Connecting to live features. Sample prices are ready to explore.'}
-        </p>
-        {apiStatus.isError && <button type="button" className="market-text-link" disabled={apiStatus.isFetching} onClick={() => void apiStatus.refetch()}>
-          {apiStatus.isFetching ? 'Retrying…' : 'Retry connection'}
-        </button>}
-      </div>}
       <div className="markets-toolbar">
         <div className="market-switch" role="group" aria-label="Data source">
-          <button type="button" aria-pressed={sample} onClick={() => setSample(true)}>Sample data</button>
+          <button type="button" aria-pressed={sample} onClick={() => setQuoteMode('sample')}>Sample data</button>
           <button type="button" aria-pressed={!sample} disabled={!apiReady} onClick={() => {
-            if (sample) { setQuoteStatus('loading'); setSample(false) }
+            if (!sample) return
+            setQuoteMode('provider')
+            if (quoteMode === 'sample' || quoteStatus !== 'loading') refreshQuotes()
           }}><Radio size={14} /> Provider quotes</button>
         </div>
         <div className="market-data-status" role="status">
-          {sample ? <><span className="market-status-dot" /> Illustrative snapshot · USD</> : <>
+          {!apiReady ? <>
+            <span className="market-status-dot" />
+            <span>{apiStatus.isError ? 'Sample prices · Live service unavailable' : 'Sample prices · Connecting to live service'}</span>
+            {apiStatus.isError && <button type="button" className="market-text-link" disabled={apiStatus.isFetching} onClick={() => void apiStatus.refetch()}>
+              {apiStatus.isFetching ? 'Retrying…' : 'Retry connection'}
+            </button>}
+          </> : sample ? <><span className="market-status-dot" /> {wantsProvider && quoteStatus === 'loading' ? 'Sample prices · Fetching provider quotes' : wantsProvider ? 'Provider quote unavailable · Sample prices' : 'Illustrative snapshot · USD'}</> : <>
             <span>{quoteStatus === 'loading' ? 'Fetching quotes…' : quoteStatus === 'error' ? (snapshots.length ? 'Refresh failed · showing last received data' : 'Provider quotes unavailable') : `Received at ${snapshots.at(-1)?.time} · USD`}</span>
-            <button type="button" className="market-icon-button" aria-label="Refresh quotes" disabled={quoteStatus === 'loading'} onClick={() => { setQuoteStatus('loading'); setRefresh((value) => value + 1) }}><RefreshCw size={15} /></button>
+            <button type="button" className="market-icon-button" aria-label="Refresh quotes" disabled={quoteStatus === 'loading'} onClick={refreshQuotes}><RefreshCw size={15} /></button>
           </>}
         </div>
       </div>
@@ -178,16 +195,16 @@ export default function MarketsPage() {
               <h2 id="market-chart-title">{selected.name} {indices.includes(selected) ? 'ETF' : ''}</h2>
               <div className="market-chart-price"><strong>{current ? money.format(current.price) : '—'}</strong><Change value={rangeChange} /><span className="market-muted">{sample ? range === '1D' ? 'session' : range : 'daily change'}</span></div>
             </div>
-            {sample && <div className="market-ranges" role="group" aria-label="Chart range">
+            {sampleChart && <div className="market-ranges" role="group" aria-label="Chart range">
               {ranges.map((period) => <button type="button" key={period} aria-pressed={period === range} onClick={() => setRange(period)}>{period}</button>)}
             </div>}
           </div>
-          {chartData.length > 1 ? <div className="market-chart-plot" role="img" aria-label={`${selected.name} ${sample ? `sample ${range}` : 'provider snapshot'} price chart, from ${money.format(chartData[0].price)} to ${money.format(chartData.at(-1)!.price)}`}>
+          {chartData.length > 1 ? <div className="market-chart-plot" role="img" aria-label={`${selected.name} ${chartSource.toLowerCase()}, from ${money.format(chartData[0].price)} to ${money.format(chartData.at(-1)!.price)}`}>
             <Suspense fallback={<span className="market-empty">Loading chart…</span>}>
               <MarketPriceChart data={chartData} color={color} />
             </Suspense>
           </div> : <div className="market-chart-plot market-empty"><Activity size={26} /><p>{quoteStatus === 'loading' ? 'Loading provider quotes…' : chartData.length ? 'Refresh to capture another price point.' : 'No provider quotes available for this symbol.'}</p></div>}
-          <div className="market-chart-footer"><span><span className="market-status-dot" /> {sample ? 'Sample price history' : 'Quotes collected during this visit'}</span><span>{sample && range === '1D' ? 'USD · ET' : 'USD'}</span></div>
+          <div className="market-chart-footer"><span><span className="market-status-dot" /> {chartSource}</span><span>{sampleChart && range === '1D' ? 'USD · ET' : 'USD'}</span></div>
           <nav className="chart-actions" aria-label={symbol + ' chart actions'}>
             <Link to={'/history?symbol=' + encodeURIComponent(symbol)}>Full price history <ArrowRight size={14} /></Link>
             <Link to={'/alerts?symbol=' + encodeURIComponent(symbol)}>Create price alert</Link>

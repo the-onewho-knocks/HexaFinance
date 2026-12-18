@@ -28,6 +28,13 @@ function parseNumber(value?: string) {
 }
 
 export const marketApi = {
+  getDailyCloses: async (symbol: string, signal: AbortSignal) => {
+    const { data } = await api.get<{ date: string; close: number }[]>(`/history/${encodeURIComponent(symbol)}`, {
+      params: { period: '1m' }, signal, timeout: 17_000,
+    })
+    return (data ?? []).flatMap(({ date, close }) =>
+      /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(close) && close > 0 ? [{ time: date, price: close }] : [])
+  },
   getPrices: async (symbols: string[], signal?: AbortSignal): Promise<MarketSnapshotQuote[]> => {
     const { data } = await api.get<Record<string, ProviderQuote>>('/market/prices', {
       params: { symbols: symbols.join(',') }, signal, timeout: 17_000,
