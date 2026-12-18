@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: hexafinance-portfolio
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22.23.1"
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
+      - key: VITE_API_URL
+        value: https://hexafinance.onrender.com/api
+      - key: VITE_STATIC_FRONTEND
+        value: "true"
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

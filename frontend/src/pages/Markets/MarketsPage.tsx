@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useQuery as useServerQuery } from '@tanstack/react-query'
 import { Activity, ArrowDownRight, ArrowRight, ArrowUpRight, CircleHelp, Radio, RefreshCw, Search, Sparkles, Star } from 'lucide-react'
 import { SymbolLogo } from '../../components/ui/SymbolLogo'
 import { newsApi } from '../../features/news/api/newsApi'
@@ -9,11 +10,12 @@ import { marketApi, type MarketSnapshotQuote } from '../../features/market/api/m
 import { useLocalStorage } from '../../hooks/useLocalStorage'
 import { compact, indices, instruments, money, percent, ranges, sampleHistory, stocks, type MarketInstrument, type MarketRange } from './marketSnapshot'
 import './markets.css'
-import { APP_NAME } from '../../lib/constants'
+import { API_BASE_URL, APP_NAME } from '../../lib/constants'
 
 const MarketPriceChart = lazy(() => import('./MarketPriceChart'))
 
 const allSymbols = instruments.map(({ symbol }) => symbol)
+const isStaticFrontend = import.meta.env.VITE_STATIC_FRONTEND === 'true'
 const filters = ['Most active', 'Gainers', 'Losers'] as const
 type Filter = (typeof filters)[number]
 
@@ -27,7 +29,23 @@ export default function MarketsPage() {
   const [symbol, setSymbol] = useState('SPY')
   const [range, setRange] = useState<MarketRange>('1D')
   const [universe, setUniverse] = useState<'Index ETFs' | 'Stocks'>('Index ETFs')
-  const headlines = useQuery('news-SPY', () => newsApi.getMarketNews('SPY'))
+  const apiStatus = useServerQuery({
+    queryKey: ['api-health'],
+    enabled: isStaticFrontend,
+    queryFn: async ({ signal }) => {
+      const response = await fetch(`${API_BASE_URL.replace(/\/$/, '')}/health`, {
+        signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]),
+        cache: 'no-store',
+      })
+      if (!response.ok || await response.text() !== 'OK') throw new Error('Live service unavailable')
+      return true
+    },
+    retry: 3,
+    retryDelay: 15_000,
+    staleTime: 60_000,
+  })
+  const apiReady = !isStaticFrontend || apiStatus.isSuccess
+  const headlines = useQuery('news-SPY', () => newsApi.getMarketNews('SPY'), { enabled: apiReady })
   const [filter, setFilter] = useState<Filter>('Most active')
   const [search, setSearch] = useState('')
   const [sample, setSample] = useState(true)
@@ -112,10 +130,18 @@ export default function MarketsPage() {
       <div className="summary-title"><h2 id="summary-heading">Market summary</h2>
         <div className="market-ranges" aria-label="Instrument group" role="group">{(['Index ETFs','Stocks'] as const).map(group => <button key={group} aria-pressed={universe === group} onClick={() => setUniverse(group)}>{group}</button>)}</div>
       </div>
+      {!apiReady && <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <p className="market-muted" role="status">
+          {apiStatus.isError ? 'Live features are temporarily unavailable. You can still explore sample prices.' : 'Connecting to live features. Sample prices are ready to explore.'}
+        </p>
+        {apiStatus.isError && <button type="button" className="market-text-link" disabled={apiStatus.isFetching} onClick={() => void apiStatus.refetch()}>
+          {apiStatus.isFetching ? 'Retrying…' : 'Retry connection'}
+        </button>}
+      </div>}
       <div className="markets-toolbar">
         <div className="market-switch" role="group" aria-label="Data source">
           <button type="button" aria-pressed={sample} onClick={() => setSample(true)}>Sample data</button>
-          <button type="button" aria-pressed={!sample} onClick={() => {
+          <button type="button" aria-pressed={!sample} disabled={!apiReady} onClick={() => {
             if (sample) { setQuoteStatus('loading'); setSample(false) }
           }}><Radio size={14} /> Provider quotes</button>
         </div>
